@@ -72,7 +72,7 @@
   },
   "metadata": {
     "athlete_id": "REDACTED",
-    "last_updated": "2026-11-29T10:59:01.776772",
+    "last_updated": "2026-11-29T19:04:31.681837",
     "data_range_days": 7,
     "extended_range_days": 28,
     "version": "3.103"
@@ -237,7 +237,7 @@
       "respiration": null,
       "body_fat_pct": null,
       "abdomen_cm": null,
-      "steps": 15960,
+      "steps": 21078,
       "hydration_volume_l": null,
       "kcal_consumed": null,
       "carbohydrates_g": null,
@@ -459,7 +459,7 @@
           "current_week_hard_days_completed": 0,
           "current_week_hard_days_total": 1,
           "race_proximity": 56,
-          "next_week_load": 0.57,
+          "next_week_load": 0.88,
           "plan_coverage_current_week": 0.1,
           "plan_coverage_next_week": 0.5
         },
@@ -494,7 +494,7 @@
     "p_max": null,
     "power_model_source": "wellness.sportInfo",
     "vo2max": 55.0,
-    "calculation_timestamp": "2026-11-29T10:59:01.775513",
+    "calculation_timestamp": "2026-11-29T19:04:31.680382",
     "data_quality": {
       "hrv_data_points": 7,
       "rhr_data_points": 7,
@@ -2743,7 +2743,7 @@
       "respiration": null,
       "body_fat_pct": null,
       "abdomen_cm": null,
-      "steps": 15960,
+      "steps": 21078,
       "hydration_volume_l": null,
       "kcal_consumed": null,
       "carbohydrates_g": null,
@@ -2826,27 +2826,27 @@
       "description": "Lower Body Strength\n\nLeg strength for cycling power and running economy\n\n1. Goblet Squat: 3 sets \u00d7 12 reps (Weight at chest, sit back into heels) [Rest: 60 sec]\n2. Romanian Deadlift: 3 sets \u00d7 10 reps (Hinge at hips, slight knee bend) [Rest: 60 sec]\n3. Walking Lunges: 3 sets \u00d7 10 reps each leg (Keep torso upright, knee tracks over toe) [Rest: 45 sec]\n4. Step-ups: 3 sets \u00d7 10 reps each leg (Use bench or box, drive through heel) [Rest: 45 sec]\n5. Calf Raises: 3 sets \u00d7 15 reps (Full range of motion, hold at top) [Rest: 30 sec]\n6. Single Leg Glute Bridge: 3 sets \u00d7 10 reps each leg (Keep hips level throughout) [Rest: 30 sec]\n\nBuild phase: increase weight, lower reps (6-10) for strength gains.\n\n[Duration: ~45 min]\n[Exercises \u00b7 gobletSquat 3x12 rest 60 sec \u00b7 romanianDeadlift 3x10 rest 60 sec \u00b7 walkingLunges 3x10 side rest 45 sec \u00b7 stepUps 3x10 side rest 45 sec \u00b7 calfRaises 3x15 rest 30 sec \u00b7 singleLegGluteBridge 3x10 side rest 30 sec]\n\n[Weekly Plan - Build \u00b7 type:lower-body-strength \u00b7 v:1]"
     },
     {
-      "id": 161801369,
+      "id": 161993458,
       "date": "2026-12-06",
-      "name": "IntervalCoach - Upper Body & Back",
+      "name": "IntervalCoach - Aerobic Endurance",
       "type": "WORKOUT",
-      "sport_type": "WeightTraining",
-      "planned_tss": 13,
-      "duration_hours": 0.67,
-      "duration_formatted": "40m",
+      "sport_type": "Run",
+      "planned_tss": 94,
+      "duration_hours": 1.5,
+      "duration_formatted": "1h30m",
       "workout_summary": null,
       "has_terrain": false,
       "start_time": "09:00",
-      "description": "Upper Body & Back\n\nUpper back, shoulders and trunk for posture on the bike and arm drive on the run\n\n1. Single-Arm Dumbbell Row: 3 sets \u00d7 8-10 reps each side (Hand and knee on a bench, pull the elbow to the hip, no twisting) [Rest: 60 sec]\n2. Push-ups: 3 sets \u00d7 8-12 reps (Modify on knees if needed) [Rest: 60 sec]\n3. Band Face Pull: 3 sets \u00d7 12-15 reps (Band at face height, pull towards the eyes with elbows high, squeeze the shoulder blades) [Rest: 45 sec]\n4. Pallof Press: 3 sets \u00d7 10 reps each side (Band at chest height, press and hold, resist rotation) [Rest: 30 sec]\n5. Farmers Carry: 3 sets \u00d7 40 sec (Heavy dumbbells at your sides, walk tall with shoulders down and back) [Rest: 60 sec]\n6. Prone Y-T-W Raises: 2 sets \u00d7 8 reps each position (Lie face down, light weights or bodyweight) [Rest: 30 sec]\n7. Back Extension: 2 sets \u00d7 12 reps (Slow and controlled, stop when your body is in a straight line) [Rest: 30 sec]\n8. Open Book Rotation: 2 sets \u00d7 8 reps each side (Lie on your side with knees bent, open the top arm and follow it with your eyes) [Rest: 15 sec]\n\nBuild phase: increase weight, lower reps (6-10) for strength gains.\n\n[Duration: ~40 min]\n[Exercises \u00b7 singleArmRow 3x8-10 side rest 60 sec \u00b7 pushUps 3x8-12 rest 60 sec \u00b7 bandFacePull 3x12-15 rest 45 sec \u00b7 pallofPress 3x10 side rest 30 sec \u00b7 farmersCarry 3x40 sec rest 60 sec \u00b7 ytwRaises 2x8 rest 30 sec \u00b7 backExtension 2x12 rest 30 sec \u00b7 openBook 2x8 side rest 15 sec]\n\n[Weekly Plan - Build \u00b7 type:upper-body-endurance-athlete \u00b7 v:1]"
+      "description": "Warmup\n- 14m Z2 HR\n\nMain Set\n- Settle In 67m Z2 HR\n\nCooldown\n- 9m Z2 HR\n\n[Weekly Plan - Build \u00b7 type:longAerobic \u00b7 v:1]"
     }
   ],
   "workout_summary_stats": {
-    "attempted": 4,
+    "attempted": 5,
     "success": 1,
     "patternA": 1,
     "patternB": 0,
-    "bail_no_workout_doc": 2,
-    "bail_no_match": 3
+    "bail_no_workout_doc": 1,
+    "bail_no_match": 4
   },
   "weekly_summary": {
     "total_training_hours": 7.68,
