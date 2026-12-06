@@ -4,7 +4,13 @@ on:
   schedule:
     # Run every 15 minutes
     - cron: '*/15 * * * *'
-  workflow_dispatch:  # Allow manual trigger
+  workflow_dispatch:
+    inputs:
+      force_history:
+        description: 'Force regenerate history.json from Intervals.icu'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -26,6 +32,10 @@ jobs:
       - name: Install dependencies
         run: |
           pip install requests
+      
+      - name: Run history integrity tests
+        run: |
+          python -m unittest discover -s tests -v
       
       - name: Verify sync.py exists
         run: |
@@ -76,6 +86,23 @@ jobs:
               exit 1
             }
       
+      - name: Force regenerate history.json
+        if: github.event_name == 'workflow_dispatch' && inputs.force_history
+        env:
+          ATHLETE_ID: ${{ secrets.ATHLETE_ID }}
+          INTERVALS_KEY: ${{ secrets.INTERVALS_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPO: ${{ github.repository }}
+          WEEK_START: ${{ secrets.WEEK_START }}
+          ZONE_PREFERENCE: ${{ secrets.ZONE_PREFERENCE }}
+        run: |
+          python sync.py \
+            --athlete-id "$ATHLETE_ID" \
+            --intervals-key "$INTERVALS_KEY" \
+            --github-token "$GITHUB_TOKEN" \
+            --github-repo "$GITHUB_REPO" \
+            --generate-history
+      
       - name: Verify latest.json was created/updated
         run: |
           if [ -f latest.json ]; then
@@ -115,6 +142,10 @@ jobs:
             if [ -f history.json ]; then
               git add history.json
               echo "✅ Staged history.json"
+            fi
+            if [ -f history_refresh_state.json ]; then
+              git add history_refresh_state.json
+              echo "✅ Staged history refresh cooldown state"
             fi
             if [ -f latest.json ]; then
               git add latest.json
