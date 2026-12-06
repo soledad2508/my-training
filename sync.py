@@ -655,7 +655,7 @@ class IntervalsSync:
                     and isinstance(time_values[start], (int, float))):
                 duration = time_values[end - 1] - time_values[start] + sample_secs
             if not isinstance(duration, (int, float)) or duration <= 0:
-                duration = float(end - start)
+                duration = (end - start) * sample_secs if time_deltas else None
 
             distance = None
             if (len(distance_values) > end and len(distance_values) > start
@@ -670,10 +670,15 @@ class IntervalsSync:
                     distance += speed_values[end - 1] * sample_secs
             if not isinstance(distance, (int, float)) or distance <= 0:
                 speed_samples = values_for("velocity_smooth", start, end)
-                if speed_samples:
+                if speed_samples and isinstance(duration, (int, float)) and duration > 0:
                     distance = statistics.mean(speed_samples) * duration
 
-            speed = distance / duration if isinstance(distance, (int, float)) and distance > 0 else None
+            speed = (
+                distance / duration
+                if isinstance(distance, (int, float)) and distance > 0
+                and isinstance(duration, (int, float)) and duration > 0
+                else None
+            )
             if speed is None:
                 speed_samples = values_for("velocity_smooth", start, end)
                 speed = statistics.mean(speed_samples) if speed_samples else None
@@ -684,7 +689,7 @@ class IntervalsSync:
                 "start_index": start,
                 "end_index": end,
                 "start_time_secs": time_values[start] if start < len(time_values) else None,
-                "duration_secs": round(duration, 1),
+                "duration_secs": round(duration, 1) if isinstance(duration, (int, float)) else None,
                 "distance_m": round(distance, 1) if isinstance(distance, (int, float)) else None,
                 "avg_speed_mps": round(speed, 3) if isinstance(speed, (int, float)) else None,
                 "avg_speed_kmh": round(speed * 3.6, 2) if isinstance(speed, (int, float)) else None,
