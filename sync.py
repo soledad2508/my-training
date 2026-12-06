@@ -4,6 +4,8 @@ Intervals.icu → GitHub/Local JSON Export
 Exports training data for LLM access.
 Supports both automated GitHub sync and manual local export.
 
+Version 3.104 - History integrity: sanitize invalid duration/distance, validate and atomically save history, stale refresh with cooldown and manual force.
+
 Version 3.103 - Athlete profile + notes + per-field unit labels: new top-level athlete_profile
   block in latest.json (date_of_birth, derived age, height_m, sex, location, timezone,
   platform_activated, derived years_on_platform) sourced from the existing athlete endpoint
@@ -97,7 +99,7 @@ class IntervalsSync:
     HISTORY_FILE = "history.json"
     UPSTREAM_REPO = "CrankAddict/section-11"
     CHANGELOG_FILE = "changelog.json"
-    VERSION = "3.103"
+    VERSION = "3.104"
     INTERVALS_FILE = "intervals.json"
     ROUTES_FILE = "routes.json"
 
@@ -5581,68 +5583,176 @@ class IntervalsSync:
             "note": "No history.json available. Longitudinal analysis limited to current 28-day window."
         }
     
+    # --- History integrity and refresh policy ---
+    HISTORY_MAX_ACTIVITY_SECONDS = 7 * 24 * 60 * 60
+    HISTORY_MAX_ACTIVITY_DISTANCE_M = 2_000_000
+    HISTORY_REFRESH_INTERVAL_DAYS = 28
+    HISTORY_RETRY_COOLDOWN_HOURS = 24
+    HISTORY_REFRESH_STATE_FILE = "history_refresh_state.json"
+
+    def _sanitize_history_activities(self, activities: List[Dict]) -> tuple:
+        """Zero impossible duration/distance values while preserving the activity and its other metrics."""
+        report = {
+            "activities_received": len(activities),
+            "activities_with_invalid_metrics": 0,
+            "invalid_moving_time": 0,
+            "invalid_distance": 0,
+            "max_moving_time_seconds": self.HISTORY_MAX_ACTIVITY_SECONDS,
+            "max_distance_meters": self.HISTORY_MAX_ACTIVITY_DISTANCE_M,
+        }
+        cleaned = []
+        for activity in activities:
+            if not isinstance(activity, dict):
+                raise ValueError("History activity payload contains a non-object record")
+            item = dict(activity)
+            invalid_for_activity = False
+            for field, maximum in (
+                ("moving_time", self.HISTORY_MAX_ACTIVITY_SECONDS),
+                ("distance", self.HISTORY_MAX_ACTIVITY_DISTANCE_M),
+            ):
+                value = item.get(field)
+                if value is None:
+                    continue
+                try:
+                    numeric = float(value)
+                except (TypeError, ValueError, OverflowError):
+                    numeric = float("nan")
+                if not math.isfinite(numeric) or numeric < 0 or numeric > maximum:
+                    item[field] = 0
+                    report[f"invalid_{field}"] += 1
+                    invalid_for_activity = True
+                else:
+                    item[field] = numeric
+            if invalid_for_activity:
+                report["activities_with_invalid_metrics"] += 1
+            cleaned.append(item)
+        return cleaned, report
+
+    def _validate_history_payload(self, history: Dict) -> None:
+        """Fail closed if a generated history payload has invalid structure or aggregates."""
+        if not isinstance(history, dict):
+            raise ValueError("history payload must be a JSON object")
+        required = ("generated_at", "script_hash", "daily_90d", "weekly_180d")
+        missing = [key for key in required if key not in history]
+        if missing:
+            raise ValueError(f"history payload missing required keys: {', '.join(missing)}")
+        if not isinstance(history.get("daily_90d"), list) or not isinstance(history.get("weekly_180d"), list):
+            raise ValueError("history daily_90d/weekly_180d must be arrays")
+
+        non_negative_fields = {
+            "total_hours", "total_distance_km", "total_tss", "activity_count",
+            "longest_ride_hours", "days_with_data",
+        }
+
+        def walk(value, path="$"):
+            if isinstance(value, dict):
+                for key, child in value.items():
+                    child_path = f"{path}.{key}"
+                    if key in non_negative_fields and child is not None:
+                        try:
+                            number = float(child)
+                        except (TypeError, ValueError, OverflowError):
+                            raise ValueError(f"{child_path} must be numeric")
+                        if not math.isfinite(number) or number < 0:
+                            raise ValueError(f"{child_path} must be finite and non-negative")
+                        if key == "activity_count" and not number.is_integer():
+                            raise ValueError(f"{child_path} must be an integer")
+                    walk(child, child_path)
+            elif isinstance(value, list):
+                for index, child in enumerate(value):
+                    walk(child, f"{path}[{index}]")
+            elif isinstance(value, float) and not math.isfinite(value):
+                raise ValueError(f"{path} contains a non-finite number")
+
+        walk(history)
+
+    def _save_history_atomically(self, history: Dict) -> Path:
+        """Validate and atomically replace history.json; never truncate a good file on failure."""
+        self._validate_history_payload(history)
+        history_path = self.data_dir / self.HISTORY_FILE
+        temp_path = history_path.with_name(history_path.name + ".tmp")
+        try:
+            with open(temp_path, "w", encoding="utf-8") as f:
+                json.dump(history, f, indent=2, default=str, allow_nan=False)
+                f.write("\n")
+            os.replace(temp_path, history_path)
+        finally:
+            if temp_path.exists():
+                temp_path.unlink()
+        return history_path
+
+    def _record_history_generation_attempt(self) -> None:
+        """Persist an attempt timestamp so failed API runs cannot retry every 15 minutes."""
+        state_path = self.data_dir / self.HISTORY_REFRESH_STATE_FILE
+        state = {
+            "last_attempt_at": datetime.now().isoformat(),
+            "script_hash": self.script_hash,
+        }
+        temp_path = state_path.with_name(state_path.name + ".tmp")
+        try:
+            with open(temp_path, "w", encoding="utf-8") as f:
+                json.dump(state, f, indent=2)
+                f.write("\n")
+            os.replace(temp_path, state_path)
+        finally:
+            if temp_path.exists():
+                temp_path.unlink()
+
     def should_generate_history(self) -> bool:
         """
-        Determine if history.json needs to be (re)generated.
-        
-        Triggers:
-        - history.json missing → ALWAYS generate (bypass time gate, first-run scenario)
-        - history.json >28 days old → regenerate (time-gated to Sun/Mon midnight)
-        
-        Refresh runs only on Sundays (6) or Mondays (0), in the first two runs
-        after midnight (00:00 and 00:15 UTC).
+        Regenerate missing, code-stale, or >28-day-old history at any scheduled run.
+        A persisted 24-hour cooldown prevents repeated API attempts after failures.
         """
         history_path = self.data_dir / self.HISTORY_FILE
-        
-        # If history.json doesn't exist, ALWAYS generate (bypass time gate)
-        if not history_path.exists():
+        needs_refresh = not history_path.exists()
+        reason = "history.json missing"
+
+        if history_path.exists():
+            try:
+                with open(history_path, "r", encoding="utf-8") as f:
+                    history_data = json.load(f)
+                if history_data.get("script_hash") != self.script_hash:
+                    needs_refresh = True
+                    reason = "sync.py changed"
+                else:
+                    generated_at = history_data.get("generated_at")
+                    if not generated_at:
+                        raise ValueError("generated_at missing")
+                    gen_date = datetime.fromisoformat(generated_at.replace("Z", "+00:00"))
+                    age_days = (datetime.now() - gen_date.replace(tzinfo=None)).total_seconds() / 86400
+                    if age_days >= self.HISTORY_REFRESH_INTERVAL_DAYS:
+                        needs_refresh = True
+                        reason = f"history.json is {age_days:.1f} days old"
+                    else:
+                        needs_refresh = False
+            except Exception as e:
+                needs_refresh = True
+                reason = f"history.json invalid ({e})"
+
+        if not needs_refresh:
             if self.debug:
-                print("  history.json missing — will generate (first run)")
-            return True
-        
-        # If sync.py changed, regenerate regardless of time gate
-        try:
-            with open(history_path, 'r') as f:
-                history_data = json.load(f)
-            if history_data.get("script_hash") != self.script_hash:
-                if self.debug:
-                    print("  history.json stale (sync.py changed) — will regenerate")
-                return True
-        except Exception:
-            return True
-        
-        # For REFRESH of existing history, apply the time gate
-        now = datetime.now()
-        
-        # Only on Sundays (6) or Mondays (0)
-        if now.weekday() not in [0, 6]:
+                print("  history.json is current — no refresh needed")
             return False
-        
-        # Only in the first two runs after midnight (00:00-00:30)
-        if now.hour > 0 or (now.hour == 0 and now.minute > 30):
-            return False
-        
-        # Check age of existing file
-        try:
-            with open(history_path, 'r') as f:
-                history_data = json.load(f)
-            generated_at = history_data.get("generated_at", "")
-            gen_date = datetime.fromisoformat(generated_at.replace("Z", "+00:00"))
-            age_days = (datetime.now() - gen_date.replace(tzinfo=None)).days
-            
-            if age_days > 28:
+
+        state_path = self.data_dir / self.HISTORY_REFRESH_STATE_FILE
+        if state_path.exists():
+            try:
+                with open(state_path, "r", encoding="utf-8") as f:
+                    state = json.load(f)
+                last_attempt = datetime.fromisoformat(state["last_attempt_at"].replace("Z", "+00:00"))
+                elapsed_hours = (datetime.now() - last_attempt.replace(tzinfo=None)).total_seconds() / 3600
+                if elapsed_hours < self.HISTORY_RETRY_COOLDOWN_HOURS:
+                    if self.debug:
+                        print(f"  History refresh due ({reason}) but retry cooldown active ({elapsed_hours:.1f}h)")
+                    return False
+            except Exception as e:
                 if self.debug:
-                    print(f"  history.json is {age_days} days old — will regenerate")
-                return True
-            else:
-                if self.debug:
-                    print(f"  history.json is {age_days} days old — fresh enough")
-                return False
-        except Exception as e:
-            if self.debug:
-                print(f"  Could not parse history.json age: {e} — will regenerate")
-            return True
-    
+                    print(f"  Could not read history refresh state ({e}) — proceeding")
+
+        if self.debug:
+            print(f"  history.json refresh due: {reason}")
+        return True
+
     def generate_history(self) -> Dict:
         """
         Generate history.json with tiered granularity.
@@ -5655,6 +5765,7 @@ class IntervalsSync:
         - Data gaps flagged factually
         """
         print("\n📊 Generating history.json...")
+        self._record_history_generation_attempt()
         
         now = datetime.now()
         
@@ -5669,8 +5780,22 @@ class IntervalsSync:
                 "oldest": earliest_3y, "newest": newest
             })
         except Exception as e:
-            print(f"  ⚠️ Could not fetch full history: {e}")
-            all_activities = []
+            raise RuntimeError(f"Could not fetch full activity history; preserving existing history.json: {e}") from e
+        if not isinstance(all_activities, list):
+            raise RuntimeError("Intervals.icu activity history response was not an array")
+        if not all_activities and (self.data_dir / self.HISTORY_FILE).exists():
+            try:
+                with open(self.data_dir / self.HISTORY_FILE, "r", encoding="utf-8") as f:
+                    previous_history = json.load(f)
+                previous_count = sum(
+                    row.get("activity_count", 0) or 0
+                    for key in ("daily_90d", "weekly_180d", "monthly_1y", "monthly_2y", "monthly_3y", "monthly_4y", "monthly_5y", "monthly_6y")
+                    for row in previous_history.get(key, [])
+                )
+                if previous_count > 0:
+                    raise RuntimeError("Intervals.icu returned zero activities while existing history contains activity data")
+            except json.JSONDecodeError as e:
+                raise RuntimeError(f"Existing history.json is unreadable; refusing empty replacement: {e}") from e
         
         # Fetch all wellness for full range
         print("  Fetching full wellness history...")
@@ -5679,13 +5804,19 @@ class IntervalsSync:
                 "oldest": earliest_3y, "newest": newest
             })
         except Exception as e:
-            print(f"  ⚠️ Could not fetch wellness history: {e}")
-            all_wellness = []
+            raise RuntimeError(f"Could not fetch full wellness history; preserving existing history.json: {e}") from e
+        if not isinstance(all_wellness, list):
+            raise RuntimeError("Intervals.icu wellness history response was not an array")
         
         # Fetch athlete data for FTP history from API
         print("  Fetching athlete settings...")
         athlete = self._intervals_get("")
         
+        # Sanitize only aggregate-driving duration/distance fields. Keep each activity and
+        # its TSS/type/zone data so activity counts and training load remain intact.
+        all_activities, history_validation = self._sanitize_history_activities(all_activities)
+        print("  History data validation: " + json.dumps(history_validation, sort_keys=True))
+
         # Determine actual data range
         activity_dates = sorted([a.get("start_date_local", "")[:10] for a in all_activities if a.get("start_date_local")])
         
@@ -5779,17 +5910,17 @@ class IntervalsSync:
             },
             "ftp_timeline": ftp_timeline,
             "data_gaps": data_gaps,
+            "history_validation": history_validation,
             "summaries": summaries,
             "daily_90d": daily_90d,
             "weekly_180d": weekly_180d,
             **monthly_tiers
         }
         
-        # Save locally
-        history_path = self.data_dir / self.HISTORY_FILE
-        with open(history_path, 'w') as f:
-            json.dump(history, f, indent=2, default=str)
-        print(f"  ✅ history.json saved ({len(daily_90d)} daily, {len(weekly_180d)} weekly rows)")
+        # Validate and atomically replace the local file. A failed validation leaves the
+        # previous known-good history.json untouched.
+        history_path = self._save_history_atomically(history)
+        print(f"  ✅ history.json saved ({len(daily_90d)} daily, {len(weekly_180d)} weekly rows)
         
         return history
     
@@ -7719,6 +7850,8 @@ class IntervalsSync:
         """Publish data to GitHub repository"""
         if not self.github_token or not self.github_repo:
             raise ValueError("GitHub token and repo required for publishing")
+        if filepath == self.HISTORY_FILE:
+            self._validate_history_payload(data)
         
         if not commit_message:
             commit_message = f"Update training data - {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}"
@@ -7736,7 +7869,7 @@ class IntervalsSync:
                 current_sha = current_file["sha"]
                 
                 current_content = base64.b64decode(current_file["content"]).decode()
-                new_content = json.dumps(data, indent=2, default=str)
+                new_content = json.dumps(data, indent=2, default=str, allow_nan=(filepath != self.HISTORY_FILE))
                 
                 if current_content == new_content:
                     print("⏭️  No changes detected, skipping update")
@@ -7748,7 +7881,7 @@ class IntervalsSync:
             print(f"⚠️  Could not check existing file: {e}")
             current_sha = None
         
-        content_json = json.dumps(data, indent=2, default=str)
+        content_json = json.dumps(data, indent=2, default=str, allow_nan=(filepath != self.HISTORY_FILE))
         content_base64 = base64.b64encode(content_json.encode()).decode()
         
         payload = {
