@@ -605,7 +605,7 @@ class IntervalsSync:
         """
         Generate intervals.json with incremental caching.
         
-        First run (no cache): scans full retention window (14 days) to backfill.
+        First run (no cache): scans full retention window (30 days) to backfill.
         Subsequent runs: scans recent activities (72h) for new sessions only.
         Fetches per-interval data for new qualifying activities, merges
         with cached data, and purges entries older than 14 days.
@@ -642,7 +642,7 @@ class IntervalsSync:
         # First run: backfill full retention window (14 days). Subsequent: scan 72h only.
         if first_run:
             scan_cutoff = retention_cutoff
-            print("    First run — scanning 14 days for interval data...")
+            print(f"    First run — scanning {self.INTERVAL_RETENTION_DAYS} days for lap/interval data...")
         else:
             scan_cutoff = (now - timedelta(hours=self.INTERVAL_SCAN_HOURS)).strftime("%Y-%m-%d")
         
