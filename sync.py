@@ -637,7 +637,9 @@ class IntervalsSync:
                 continue
             try:
                 start = max(0, int(raw.get("start_index", 0)))
-                end = min(int(raw.get("end_index", 0)), stream_len)
+                end = int(raw.get("end_index", 0))
+                if stream_len:
+                    end = min(end, stream_len)
             except (TypeError, ValueError):
                 continue
             if end <= start:
@@ -715,8 +717,8 @@ class IntervalsSync:
         
         First run (no cache): scans full retention window (30 days) to backfill.
         Subsequent runs: scans recent activities (72h) for new sessions only.
-        Fetches per-interval data for new qualifying activities, merges
-        with cached data, and purges entries older than 14 days.
+        Fetches per-interval and original lap data for new qualifying activities,
+        merges with cached data, and purges entries older than 30 days.
 
         DFA a1 (v3.99): for each new qualifying activity, also fetches streams
         (dfa_a1, artifacts, heartrate, watts) and computes a per-session dfa block.
