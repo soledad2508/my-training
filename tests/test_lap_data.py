@@ -41,7 +41,8 @@ class LapDataTests(unittest.TestCase):
         self.assertEqual(got["avg_speed_kmh"], 12.0)
         self.assertEqual(got["avg_pace_sec_per_km"], 300.0)
         self.assertEqual(got["avg_gradient_pct"], 1.25)
-        self.assertNotIn("max_hr", got)
+        self.assertEqual(got["min_hr"], 130)
+        self.assertEqual(got["max_hr"], 166)
 
 
 if __name__ == "__main__":
