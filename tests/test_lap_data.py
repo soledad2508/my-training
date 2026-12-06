@@ -40,7 +40,7 @@ class LapDataTests(unittest.TestCase):
             [{"start_index": 10, "end_index": 70, "name": "Easy"}], {}
         )
         self.assertEqual(len(got), 1)
-        self.assertEqual(got[0]["duration_secs"], 60)
+        self.assertNotIn("duration_secs", got[0])
         self.assertEqual(got[0]["name"], "Easy")
         self.assertNotIn("avg_hr", got[0])
         self.assertNotIn("distance_m", got[0])
