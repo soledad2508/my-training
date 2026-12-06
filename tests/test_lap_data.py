@@ -11,6 +11,30 @@ class LapDataTests(unittest.TestCase):
         self.assertFalse(IntervalsSync._is_lap_interval({"type": "WORK"}))
         self.assertFalse(IntervalsSync._is_lap_interval({"type": "REST"}))
 
+    def test_original_laps_are_aggregated_from_streams(self):
+        laps = [
+            {"start_index": 0, "end_index": 2, "name": "Lap 1"},
+            {"start_index": 2, "end_index": 4, "name": "Lap 2"},
+        ]
+        streams = {
+            "time": [0, 1, 2, 3, 4],
+            "distance": [0, 2, 4, 6, 8],
+            "velocity_smooth": [2, 2, 2, 2, 2],
+            "heartrate": [100, 110, 120, 130, 140],
+            "cadence": [80, 82, 84, 86, 88],
+            "watts": [200, 210, 220, 230, 240],
+            "altitude": [10, 11, 12, 11, 13],
+        }
+        got = IntervalsSync.__new__(IntervalsSync)._compute_lap_metrics(laps, streams)
+        self.assertEqual(len(got), 2)
+        self.assertEqual(got[0]["lap_number"], 1)
+        self.assertEqual(got[0]["distance_m"], 4)
+        self.assertEqual(got[0]["duration_secs"], 2)
+        self.assertEqual(got[0]["avg_pace_sec_per_km"], 500)
+        self.assertEqual(got[0]["avg_hr"], 105)
+        self.assertEqual(got[1]["avg_hr"], 125)
+        self.assertEqual(got[1]["elevation_gain_m"], 2)
+
     def test_split_metrics_are_normalized(self):
         raw = {
             "type": "LAP",
