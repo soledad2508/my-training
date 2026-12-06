@@ -499,7 +499,7 @@ The script maintains `ftp_history.json` to track indoor and outdoor FTP changes 
 
 ### Interval-Level Data
 
-The script generates `intervals.json` with per-interval segment data (power, HR, cadence, zone, decoupling, W'bal) for recent structured sessions, plus per-session DFA a1 rollups when AlphaHRV recorded. Activities in `latest.json` carry two independent flags: `has_intervals: true` (structured segments) and `has_dfa: true` (AlphaHRV session). Either flag indicates an entry in `intervals.json`. Incrementally cached with a 72h scan window and 14-day retention. Only activities in whitelisted sport families (cycling, run, ski, rowing, swim) with either detected interval structure or AlphaHRV data are included.
+The script generates `intervals.json` with full per-segment metrics (distance, elapsed/moving time, speed/pace, HR, cadence, power, elevation, zone, decoupling, W'bal) and separates explicit device/auto/manual laps into `laps` for km-by-km split analysis. Activities in `latest.json` carry three independent flags: `has_intervals` (non-lap structured segments), `has_laps` (lap split records), and `has_dfa` (AlphaHRV session). Load `intervals.json` when any flag is true. Incrementally cached with a 72h scan window and 30-day retention. Only activities in whitelisted sport families (cycling, run, ski, rowing, swim) are included when interval/lap or AlphaHRV data exists.
 
 ### Route & Terrain Data
 
