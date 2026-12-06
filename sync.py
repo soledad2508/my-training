@@ -644,17 +644,25 @@ class IntervalsSync:
                 continue
 
             duration = None
-            if len(time_values) > end and len(time_values) > start:
+            if (len(time_values) > end and len(time_values) > start
+                    and isinstance(time_values[end], (int, float))
+                    and isinstance(time_values[start], (int, float))):
                 duration = time_values[end] - time_values[start]
-            elif len(time_values) >= end and end > start:
+            elif (len(time_values) >= end and end > start
+                    and isinstance(time_values[end - 1], (int, float))
+                    and isinstance(time_values[start], (int, float))):
                 duration = time_values[end - 1] - time_values[start] + sample_secs
             if not isinstance(duration, (int, float)) or duration <= 0:
                 duration = float(end - start)
 
             distance = None
-            if len(distance_values) > end and len(distance_values) > start:
+            if (len(distance_values) > end and len(distance_values) > start
+                    and isinstance(distance_values[end], (int, float))
+                    and isinstance(distance_values[start], (int, float))):
                 distance = distance_values[end] - distance_values[start]
-            elif len(distance_values) >= end and end > start:
+            elif (len(distance_values) >= end and end > start
+                    and isinstance(distance_values[end - 1], (int, float))
+                    and isinstance(distance_values[start], (int, float))):
                 distance = distance_values[end - 1] - distance_values[start]
                 if len(speed_values) >= end and isinstance(speed_values[end - 1], (int, float)):
                     distance += speed_values[end - 1] * sample_secs
@@ -804,7 +812,7 @@ class IntervalsSync:
                 dfa_block = None
 
             # Emit entry if intervals/laps or DFA data exists.
-            if segments or dfa_block is not None:
+            if segments or laps or dfa_block is not None:
                 entry = {
                     "activity_id": act_id,
                     "date": act.get("start_date_local", "")[:10],
