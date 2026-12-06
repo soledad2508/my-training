@@ -4,7 +4,7 @@ Intervals.icu → GitHub/Local JSON Export
 Exports training data for LLM access.
 Supports both automated GitHub sync and manual local export.
 
-Version 3.104 - History integrity: sanitize invalid duration/distance, validate and atomically save history, stale refresh with cooldown and manual force.
+Version 3.105 - Lap/split detail: retain lap records from icu_intervals, expose pace/distance/HR/cadence/power and lap flags; 30-day detail retention.
 
 Version 3.103 - Athlete profile + notes + per-field unit labels: new top-level athlete_profile
   block in latest.json (date_of_birth, derived age, height_m, sex, location, timezone,
@@ -99,7 +99,7 @@ class IntervalsSync:
     HISTORY_FILE = "history.json"
     UPSTREAM_REPO = "CrankAddict/section-11"
     CHANGELOG_FILE = "changelog.json"
-    VERSION = "3.104"
+    VERSION = "3.105"
     INTERVALS_FILE = "intervals.json"
     ROUTES_FILE = "routes.json"
 
@@ -108,7 +108,7 @@ class IntervalsSync:
     # per-interval detail for. Walk, strength, yoga, other excluded.
     INTERVAL_SPORT_FAMILIES = {"cycling", "run", "ski", "rowing", "swim"}
     INTERVAL_SCAN_HOURS = 72    # Only scan recent activities for new intervals
-    INTERVAL_RETENTION_DAYS = 14  # Keep cached intervals for 14 days (DFA drift analysis window)
+    INTERVAL_RETENTION_DAYS = 30  # Keep lap/interval detail for 30 days for longitudinal workout analysis
 
     # --- DFA a1 Protocol (v3.99) ---
     # Per-session DFA a1 rollups computed from streams when AlphaHRV Connect IQ field
@@ -557,6 +557,50 @@ class IntervalsSync:
         return summary
 
     
+    @staticmethod
+    def _is_lap_interval(interval: Dict) -> bool:
+        """Identify device/auto/manual lap records without confusing WORK/REST blocks."""
+        interval_type = str(interval.get("type") or "").strip().upper().replace("-", "_").replace(" ", "_")
+        return interval_type == "LAP" or interval_type.endswith("_LAP") or interval_type.startswith("LAP_")
+
+    @staticmethod
+    def _format_interval_segment(iv: Dict) -> Dict:
+        """Normalize Intervals.icu interval/lap fields while retaining useful split metrics."""
+        speed = iv.get("average_speed")
+        segment = {
+            "type": iv.get("type"),
+            "label": iv.get("group_id"),
+            "start_index": iv.get("start_index"),
+            "end_index": iv.get("end_index"),
+            "start_time_secs": iv.get("start_time"),
+            "end_time_secs": iv.get("end_time"),
+            "distance_m": iv.get("distance"),
+            "duration_secs": iv.get("elapsed_time") or iv.get("moving_time"),
+            "elapsed_time_secs": iv.get("elapsed_time"),
+            "moving_time_secs": iv.get("moving_time"),
+            "avg_speed_mps": speed,
+            "avg_speed_kmh": round(speed * 3.6, 2) if isinstance(speed, (int, float)) and speed > 0 else None,
+            "avg_pace_sec_per_km": round(1000 / speed, 1) if isinstance(speed, (int, float)) and speed > 0 else None,
+            "avg_power": iv.get("average_watts"),
+            "normalized_power": iv.get("weighted_average_watts"),
+            "max_power": iv.get("max_watts"),
+            "avg_hr": iv.get("average_heartrate"),
+            "min_hr": iv.get("min_heartrate"),
+            "max_hr": iv.get("max_heartrate"),
+            "avg_cadence": iv.get("average_cadence"),
+            "min_cadence": iv.get("min_cadence"),
+            "max_cadence": iv.get("max_cadence"),
+            "elevation_gain_m": iv.get("total_elevation_gain"),
+            "avg_gradient_pct": round(iv.get("average_gradient") * 100, 2)
+                if isinstance(iv.get("average_gradient"), (int, float)) else None,
+            "zone": iv.get("zone"),
+            "w_bal": iv.get("w_bal"),
+            "training_load": iv.get("training_load"),
+            "decoupling": iv.get("decoupling"),
+            "avg_dfa_a1": iv.get("average_dfa_a1"),
+        }
+        return {k: v for k, v in segment.items() if v is not None}
+
     def _generate_intervals(self, activities: List[Dict]) -> set:
         """
         Generate intervals.json with incremental caching.
@@ -632,30 +676,16 @@ class IntervalsSync:
             # raw_intervals may be empty for unstructured endurance rides — that's fine,
             # we still attempt streams below for DFA a1.
 
-            # Format interval segments (empty list if no structured intervals exist)
-            segments = []
+            # Preserve all Intervals.icu segments and separately expose device/auto laps.
+            # With "Use laps" enabled in Intervals.icu, these include per-km splits;
+            # without it, detected WORK/REST intervals remain available as before.
+            segments = [self._format_interval_segment(iv) for iv in raw_intervals]
+            laps = []
             for iv in raw_intervals:
-                segment = {
-                    "type": iv.get("type"),
-                    "label": iv.get("group_id"),
-                    "duration_secs": iv.get("elapsed_time"),
-                    "avg_power": iv.get("average_watts"),
-                    "max_power": iv.get("max_watts"),
-                    "avg_hr": iv.get("average_heartrate"),
-                    "max_hr": iv.get("max_heartrate"),
-                    "avg_cadence": iv.get("average_cadence"),
-                    "zone": iv.get("zone"),
-                    "w_bal": iv.get("w_bal"),
-                    "training_load": iv.get("training_load"),
-                    "decoupling": iv.get("decoupling"),
-                    # Per-interval avg_dfa_a1 is the Intervals.icu-computed value (UNFILTERED).
-                    # The session-level dfa.avg below IS artifact-filtered. Don't try to
-                    # reconcile the two — they use different denominators by design.
-                    "avg_dfa_a1": iv.get("average_dfa_a1"),
-                }
-                # Strip None values to keep output lean
-                segment = {k: v for k, v in segment.items() if v is not None}
-                segments.append(segment)
+                if self._is_lap_interval(iv):
+                    lap = self._format_interval_segment(iv)
+                    lap["lap_number"] = len(laps) + 1
+                    laps.append(lap)
 
             # DFA a1 session-level rollup (v3.99) — fetch streams, compute block.
             # None means no AlphaHRV recording on this activity (skip dfa key entirely).
@@ -672,10 +702,7 @@ class IntervalsSync:
                     print(f"    ⚠️  DFA a1 computation failed for {act_id}: {e}")
                 dfa_block = None
 
-            # Emit entry if EITHER segments OR dfa block exists.
-            # Pure endurance rides with AlphaHRV: no segments, has dfa.
-            # Structured intervals without AlphaHRV: has segments, no dfa.
-            # Both: full entry. Neither: skip silently.
+            # Emit entry if intervals/laps or DFA data exists.
             if segments or dfa_block is not None:
                 entry = {
                     "activity_id": act_id,
@@ -683,7 +710,9 @@ class IntervalsSync:
                     "type": act.get("type", "Unknown"),
                     "name": act.get("name", ""),
                     "interval_summary": act.get("interval_summary"),
-                    "intervals": segments
+                    "intervals": segments,
+                    "laps": laps,
+                    "lap_count": len(laps),
                 }
                 if dfa_block is not None:
                     entry["dfa"] = dfa_block
@@ -703,6 +732,7 @@ class IntervalsSync:
             "script_hash": self.script_hash,
             "scan_hours": self.INTERVAL_SCAN_HOURS,
             "retention_days": self.INTERVAL_RETENTION_DAYS,
+            "detail_schema": "laps-v1",
             "activities": all_entries
         }
         
@@ -6755,6 +6785,7 @@ class IntervalsSync:
                 "rpe": act.get("icu_rpe"),
                 "zone_distribution": zone_dist,
                 "has_intervals": False,
+                "has_laps": False,
                 "has_dfa": False,
             }
 
@@ -6762,8 +6793,14 @@ class IntervalsSync:
             # has_dfa flags AlphaHRV sessions; dfa_summary attached only when sufficient.
             _entry = intervals_by_id.get(str(act.get("id")))
             if _entry:
-                if _entry.get("intervals"):
-                    activity["has_intervals"] = True
+                _segments = _entry.get("intervals") or []
+                activity["has_intervals"] = any(
+                    not self._is_lap_interval(seg) for seg in _segments
+                )
+                _laps = _entry.get("laps") or []
+                activity["has_laps"] = bool(_laps)
+                if _laps:
+                    activity["lap_count"] = len(_laps)
                 _dfa = _entry.get("dfa")
                 if _dfa:
                     activity["has_dfa"] = True
