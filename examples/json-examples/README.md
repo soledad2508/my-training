@@ -10,7 +10,7 @@ Example output from `sync.py` v3.86 for a fictional cyclist in a Build phase. Us
 |------|-------------|
 | `latest.json` | Current 7-day snapshot — activities, wellness, fitness metrics, readiness decision, derived Section 11 values |
 | `history.json` | Longitudinal data — daily (90d), weekly (180d), monthly (up to 3y) |
-| `intervals.json` | Per-interval segment data for recent structured sessions |
+| `intervals.json` | Per-interval and per-lap split metrics for recent sessions (30-day retention) |
 | `routes.json` | Route/terrain data — climbs, descents, course character, polyline for events with GPX/TCX attachments |
 | `ftp_history.json` | FTP change tracking for Benchmark Index calculation |
 
@@ -21,7 +21,8 @@ These example files were generated from sync.py v3.86 / Section 11 v11.17. Key f
 - `readiness_decision` — pre-computed go/modify/skip recommendation with signal breakdown
 - `workout_summary_stats` — planned-vs-actual matching statistics
 - `race_calendar` — upcoming races and taper/race-week alerts
-- `has_intervals` — boolean flag indicating structured interval segments exist in intervals.json
+- `has_intervals` — boolean flag indicating non-lap structured interval segments exist in intervals.json
+- `has_laps` — boolean flag indicating original device lap splits with aggregated pace/HR/cadence/power data exist in intervals.json
 - `has_dfa` — boolean flag indicating AlphaHRV DFA a1 data exists in intervals.json (independent from has_intervals)
 - `dfa_summary` — compact DFA a1 rollup attached when has_dfa is true and data quality is sufficient (omitted otherwise)
 - `efficiency_factor`, `hrrc` — per-activity capability metrics
