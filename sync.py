@@ -5920,7 +5920,7 @@ class IntervalsSync:
         # Validate and atomically replace the local file. A failed validation leaves the
         # previous known-good history.json untouched.
         history_path = self._save_history_atomically(history)
-        print(f"  ✅ history.json saved ({len(daily_90d)} daily, {len(weekly_180d)} weekly rows)
+        print(f"  ✅ history.json saved ({len(daily_90d)} daily, {len(weekly_180d)} weekly rows)")
         
         return history
     
@@ -8772,7 +8772,7 @@ def main():
             print(f"   🗺️  routes.json saved ({len(routes_data.get('events', []))} event(s))")
         
         # === AUTO HISTORY GENERATION (local mode) ===
-        if sync.should_generate_history():
+        if os.getenv("FORCE_HISTORY", "").lower() != "true" and sync.should_generate_history():
             try:
                 print("\n📊 Auto-generating history.json...")
                 history = sync.generate_history()
@@ -8822,7 +8822,7 @@ def main():
                 print(f"   ⚠️ routes.json push failed (non-critical): {e}")
         
         # === AUTO HISTORY GENERATION (Sundays/Mondays, first two runs after midnight) ===
-        if sync.should_generate_history():
+        if os.getenv("FORCE_HISTORY", "").lower() != "true" and sync.should_generate_history():
             try:
                 print("\n📊 Auto-generating history.json...")
                 history = sync.generate_history()
