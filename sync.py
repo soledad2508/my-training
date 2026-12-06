@@ -263,8 +263,8 @@ class IntervalsSync:
         except Exception:
             return []
     
-    def _fetch_activity_intervals(self, activity_id: str) -> List[Dict]:
-        """Fetch interval segments for a single activity. Returns icu_intervals list or empty list on failure."""
+    def _fetch_activity_intervals(self, activity_id: str) -> Dict:
+        """Fetch activity detail including original lap boundaries and detected intervals."""
         url = f"{self.INTERVALS_BASE_URL}/activity/{activity_id}"
         headers = {
             "Authorization": f"Basic {self.intervals_auth}",
@@ -275,13 +275,15 @@ class IntervalsSync:
             response.raise_for_status()
             data = response.json()
             intervals = data.get("icu_intervals", [])
-            if isinstance(intervals, list):
-                return intervals
-            return []
+            laps = data.get("laps", [])
+            return {
+                "intervals": intervals if isinstance(intervals, list) else [],
+                "laps": laps if isinstance(laps, list) else [],
+            }
         except Exception as e:
             if self.debug:
-                print(f"    ⚠️  Could not fetch intervals for {activity_id}: {e}")
-            return []
+                print(f"    ⚠️  Could not fetch activity intervals/laps for {activity_id}: {e}")
+            return {"intervals": [], "laps": []}
 
     def _fetch_activity_streams(self, activity_id: str, types: List[str]) -> Dict[str, List]:
         """
@@ -601,6 +603,104 @@ class IntervalsSync:
         }
         return {k: v for k, v in segment.items() if v is not None}
 
+    def _compute_lap_metrics(self, raw_laps: List[Dict], streams: Dict[str, List]) -> List[Dict]:
+        """Aggregate aligned activity streams into metrics for each original device lap.
+
+        Intervals.icu Activity.laps supplies start/end sample indexes and a name;
+        streams supply per-lap distance, time, HR, cadence and power.
+        """
+        if not isinstance(raw_laps, list) or not raw_laps:
+            return []
+
+        def values_for(name, start, end):
+            values = streams.get(name) or []
+            return [v for v in values[start:end] if isinstance(v, (int, float))]
+
+        time_values = streams.get("time") or []
+        distance_values = streams.get("distance") or []
+        speed_values = streams.get("velocity_smooth") or []
+        time_deltas = [
+            time_values[i] - time_values[i - 1]
+            for i in range(1, len(time_values))
+            if isinstance(time_values[i], (int, float))
+            and isinstance(time_values[i - 1], (int, float))
+            and time_values[i] > time_values[i - 1]
+        ]
+        sample_secs = statistics.median(time_deltas) if time_deltas else 1.0
+        stream_len = max((len(streams.get(k) or []) for k in (
+            "time", "distance", "velocity_smooth", "cadence", "heartrate", "watts", "altitude"
+        )), default=0)
+
+        output = []
+        for raw in raw_laps:
+            if not isinstance(raw, dict):
+                continue
+            try:
+                start = max(0, int(raw.get("start_index", 0)))
+                end = min(int(raw.get("end_index", 0)), stream_len)
+            except (TypeError, ValueError):
+                continue
+            if end <= start:
+                continue
+
+            duration = None
+            if len(time_values) > end and len(time_values) > start:
+                duration = time_values[end] - time_values[start]
+            elif len(time_values) >= end and end > start:
+                duration = time_values[end - 1] - time_values[start] + sample_secs
+            if not isinstance(duration, (int, float)) or duration <= 0:
+                duration = float(end - start)
+
+            distance = None
+            if len(distance_values) > end and len(distance_values) > start:
+                distance = distance_values[end] - distance_values[start]
+            elif len(distance_values) >= end and end > start:
+                distance = distance_values[end - 1] - distance_values[start]
+                if len(speed_values) >= end and isinstance(speed_values[end - 1], (int, float)):
+                    distance += speed_values[end - 1] * sample_secs
+            if not isinstance(distance, (int, float)) or distance <= 0:
+                speed_samples = values_for("velocity_smooth", start, end)
+                if speed_samples:
+                    distance = statistics.mean(speed_samples) * duration
+
+            speed = distance / duration if isinstance(distance, (int, float)) and distance > 0 else None
+            if speed is None:
+                speed_samples = values_for("velocity_smooth", start, end)
+                speed = statistics.mean(speed_samples) if speed_samples else None
+
+            lap = {
+                "lap_number": len(output) + 1,
+                "name": raw.get("name"),
+                "start_index": start,
+                "end_index": end,
+                "start_time_secs": time_values[start] if start < len(time_values) else None,
+                "duration_secs": round(duration, 1),
+                "distance_m": round(distance, 1) if isinstance(distance, (int, float)) else None,
+                "avg_speed_mps": round(speed, 3) if isinstance(speed, (int, float)) else None,
+                "avg_speed_kmh": round(speed * 3.6, 2) if isinstance(speed, (int, float)) else None,
+                "avg_pace_sec_per_km": round(1000 / speed, 1) if isinstance(speed, (int, float)) and speed > 0 else None,
+            }
+
+            for key, stream_name in (
+                ("avg_hr", "heartrate"), ("avg_cadence", "cadence"), ("avg_power", "watts")
+            ):
+                sample_values = values_for(stream_name, start, end)
+                if sample_values:
+                    lap[key] = round(statistics.mean(sample_values), 1)
+                    suffix = key[4:]
+                    lap["max_" + suffix] = max(sample_values)
+                    lap["min_" + suffix] = min(sample_values)
+
+            altitudes = values_for("altitude", start, end)
+            if len(altitudes) > 1:
+                lap["elevation_gain_m"] = round(sum(
+                    max(0, altitudes[i] - altitudes[i - 1])
+                    for i in range(1, len(altitudes))
+                ), 1)
+
+            output.append({k: v for k, v in lap.items() if v is not None})
+        return output
+
     def _generate_intervals(self, activities: List[Dict]) -> set:
         """
         Generate intervals.json with incremental caching.
@@ -672,29 +772,30 @@ class IntervalsSync:
         for act in candidates:
             act_id = act.get("id")
             print(f"    Fetching intervals/streams for {act.get('name', act_id)}...")
-            raw_intervals = self._fetch_activity_intervals(act_id)
-            # raw_intervals may be empty for unstructured endurance rides — that's fine,
-            # we still attempt streams below for DFA a1.
+            activity_detail = self._fetch_activity_intervals(act_id)
+            raw_intervals = activity_detail.get("intervals", [])
+            raw_laps = activity_detail.get("laps", [])
 
-            # Preserve all Intervals.icu segments and separately expose device/auto laps.
-            # With "Use laps" enabled in Intervals.icu, these include per-km splits;
-            # without it, detected WORK/REST intervals remain available as before.
+            # Keep detected/structured intervals and aggregate original device laps separately.
             segments = [self._format_interval_segment(iv) for iv in raw_intervals]
-            laps = []
-            for iv in raw_intervals:
-                if self._is_lap_interval(iv):
-                    lap = self._format_interval_segment(iv)
-                    lap["lap_number"] = len(laps) + 1
-                    laps.append(lap)
 
-            # DFA a1 session-level rollup (v3.99) — fetch streams, compute block.
-            # None means no AlphaHRV recording on this activity (skip dfa key entirely).
-            # A block with quality.sufficient=False means AlphaHRV ran but data unusable.
+            # Fetch streams once. Lap metrics need time/distance/HR/cadence/power/speed;
+            # DFA needs its own streams. Merge requirements to avoid a second API request.
+            stream_types = ["dfa_a1", "artifacts", "heartrate", "watts"]
+            if raw_laps:
+                stream_types.extend(["time", "distance", "velocity_smooth", "cadence", "altitude"])
+            streams = {}
+            try:
+                streams = self._fetch_activity_streams(act_id, stream_types)
+            except Exception as e:
+                if self.debug:
+                    print(f"    ⚠️  Stream fetch failed for {act_id}: {e}")
+
+            laps = self._compute_lap_metrics(raw_laps, streams)
+
+            # DFA a1 session-level rollup from the same stream request.
             dfa_block = None
             try:
-                streams = self._fetch_activity_streams(
-                    act_id, ["dfa_a1", "artifacts", "heartrate", "watts"]
-                )
                 if streams.get("dfa_a1"):
                     dfa_block = self._compute_dfa_block(streams)
             except Exception as e:
