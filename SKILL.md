@@ -27,7 +27,7 @@ On first use:
    - **GitHub URL fetch:** Athlete creates a private or public GitHub repo for training data with automated sync. Save raw URLs in DOSSIER.md under "Data Source".
    - `latest.json` — current 7-day snapshot + 28-day derived metrics
    - `history.json` — longitudinal data (daily 90d, weekly 180d, monthly 3y)
-   - `intervals.json` — per-interval segment data for recent structured sessions, plus DFA a1 session rollups when AlphaHRV recorded (14-day retention)
+   - `intervals.json` — per-interval and per-lap split data (distance, duration, pace, HR, cadence, power, elevation), plus DFA a1 rollups (30-day retention)
    - `routes.json` — route/terrain data for events with GPX/TCX attachments (when present)
    - See: https://github.com/CrankAddict/section-11#2-set-up-your-data-mirror-optional-but-recommended
 
@@ -74,7 +74,7 @@ All external files referenced by this skill (`sync.py`, `SECTION_11.md`, templat
 
 - Read or fetch latest.json before any training question. Check data directory first, then connected repo (if GitHub connector is available), then fall back to dossier-specified URLs.
 - Read or fetch history.json when trend analysis, phase context, or longitudinal comparison is needed. Same precedence.
-- Load `intervals.json` when analyzing a specific activity where `has_intervals: true` OR `has_dfa: true`. For block reports, load when any session in the block has either flag. Use for: interval compliance, pacing analysis, cardiac drift per set, recovery quality, DFA a1 session-level interpretation. Do not load for readiness, load management, or weekly summaries.
+- Load `intervals.json` when analyzing a specific activity where `has_intervals: true`, `has_laps: true`, or `has_dfa: true`. For block reports, load when any session has one of those flags. Use laps for km-by-km pacing fade, HR drift, cadence/power changes and split consistency; use intervals for workout compliance and set-level analysis; use DFA for session-level interpretation. Do not load for readiness, load management, or weekly summaries.
 - Load `routes.json` when a planned event has `has_terrain: true`. Use for: route analysis, terrain-adjusted pacing, pre-ride briefing, race preparation. Same precedence as other JSON files.
 - For all files (JSON data, protocol, dossier, templates): data directory → connected repo → uploaded/attached files → URL fetch.
 - No virtual math on pre-computed metrics — use values from the JSON for CTL, ATL, TSB, ACWR, RI, zones, etc. Custom analysis from raw data is fine when pre-computed values don't cover the question.
