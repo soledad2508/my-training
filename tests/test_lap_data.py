@@ -35,6 +35,16 @@ class LapDataTests(unittest.TestCase):
         self.assertEqual(got[1]["avg_hr"], 125)
         self.assertEqual(got[1]["elevation_gain_m"], 2)
 
+    def test_lap_boundaries_survive_when_streams_are_missing(self):
+        got = IntervalsSync.__new__(IntervalsSync)._compute_lap_metrics(
+            [{"start_index": 10, "end_index": 70, "name": "Easy"}], {}
+        )
+        self.assertEqual(len(got), 1)
+        self.assertEqual(got[0]["duration_secs"], 60)
+        self.assertEqual(got[0]["name"], "Easy")
+        self.assertNotIn("avg_hr", got[0])
+        self.assertNotIn("distance_m", got[0])
+
     def test_split_metrics_are_normalized(self):
         raw = {
             "type": "LAP",
