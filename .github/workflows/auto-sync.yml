@@ -68,6 +68,7 @@ jobs:
           GITHUB_REPO: ${{ github.repository }}
           WEEK_START: ${{ secrets.WEEK_START }}
           ZONE_PREFERENCE: ${{ secrets.ZONE_PREFERENCE }}
+          FORCE_HISTORY: ${{ inputs.force_history && 'true' || 'false' }}
         run: |
           echo "🔍 Debug info:"
           echo "  Python version: $(python --version)"
