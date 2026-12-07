@@ -1,5 +1,6 @@
 import gzip
 import unittest
+from datetime import datetime, timezone
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
@@ -33,14 +34,14 @@ class LapDataTests(unittest.TestCase):
 
     def test_parse_fit_lap_messages_reads_gzip_fit_lap_records(self):
         lap_frame = SimpleNamespace(
-            frame_type=1,
+            frame_type=4,
             name="lap",
             fields=[
                 SimpleNamespace(name="total_distance", value=1000.0),
                 SimpleNamespace(name="total_timer_time", value=300.0),
             ],
         )
-        other_frame = SimpleNamespace(frame_type=1, name="record", fields=[])
+        other_frame = SimpleNamespace(frame_type=4, name="record", fields=[])
         class FakeFitReader:
             def __init__(self, source):
                 self.source = source
@@ -49,7 +50,7 @@ class LapDataTests(unittest.TestCase):
             def __exit__(self, exc_type, exc, tb):
                 return False
 
-        fake_fitdecode = SimpleNamespace(FitReader=FakeFitReader, FIT_FRAME_DATA=1)
+        fake_fitdecode = SimpleNamespace(FitReader=FakeFitReader, FIT_FRAME_DATA=4)
         sync = IntervalsSync.__new__(IntervalsSync)
         with patch.dict("sys.modules", {"fitdecode": fake_fitdecode}):
             got = sync._parse_fit_lap_messages(gzip.compress(b"fake-fit-payload"))
@@ -59,8 +60,8 @@ class LapDataTests(unittest.TestCase):
     def test_format_fit_lap_metrics_preserves_native_summary(self):
         got = IntervalsSync._format_fit_lap_metrics([
             {
-                "start_time": "2026-12-06T04:16:51",
-                "timestamp": "2026-12-06T04:21:51",
+                "start_time": datetime(2026, 12, 6, 4, 16, 51, tzinfo=timezone.utc),
+                "timestamp": datetime(2026, 12, 6, 4, 16, 51, tzinfo=timezone.utc),
                 "total_distance": 1000.0,
                 "total_elapsed_time": 300.0,
                 "total_timer_time": 298.0,
@@ -76,6 +77,8 @@ class LapDataTests(unittest.TestCase):
         self.assertEqual(got[0]["source"], "original_fit")
         self.assertEqual(got[0]["distance_m"], 1000.0)
         self.assertEqual(got[0]["duration_secs"], 300.0)
+        self.assertEqual(got[0]["end_time"], "2026-12-06T04:21:51+00:00")
+        self.assertEqual(got[0]["avg_pace_sec_per_km"], 300.0)
         self.assertEqual(got[0]["moving_time_secs"], 298.0)
         self.assertEqual(got[0]["avg_pace_sec_per_km"], 300.0)
         self.assertEqual(got[0]["avg_hr"], 155)
