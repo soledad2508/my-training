@@ -4,7 +4,7 @@ Intervals.icu → GitHub/Local JSON Export
 Exports training data for LLM access.
 Supports both automated GitHub sync and manual local export.
 
-Version 3.107 - Read original device laps from Intervals.icu's icu_laps field (with legacy laps fallback); v3.106 also fixed elevation gain end-boundary aggregation.
+Version 3.108 - Fall back to parsing original FIT lap messages downloaded from Intervals.icu when icu_laps is absent; v3.107 reads icu_laps and v3.106 fixed elevation gain end-boundary aggregation.
 
 Version 3.103 - Athlete profile + notes + per-field unit labels: new top-level athlete_profile
   block in latest.json (date_of_birth, derived age, height_m, sex, location, timezone,
@@ -81,6 +81,8 @@ import base64
 import math
 import statistics
 import hashlib
+import gzip
+import io
 import zipfile
 import tempfile
 import shutil
@@ -99,7 +101,7 @@ class IntervalsSync:
     HISTORY_FILE = "history.json"
     UPSTREAM_REPO = "CrankAddict/section-11"
     CHANGELOG_FILE = "changelog.json"
-    VERSION = "3.107"
+    VERSION = "3.108"
     INTERVALS_FILE = "intervals.json"
     ROUTES_FILE = "routes.json"
 
@@ -605,6 +607,96 @@ class IntervalsSync:
         }
         return {k: v for k, v in segment.items() if v is not None}
 
+    def _parse_fit_lap_messages(self, payload: bytes) -> List[Dict]:
+        """Decode native lap messages from an original FIT file payload.
+
+        Intervals.icu's /activity/{id}/file endpoint returns the original
+        activity file gzip-compressed. FIT files contain summary lap messages
+        with device-recorded boundaries and per-lap metrics.
+        """
+        if payload[:2] == b"\\x1f\\x8b":
+            payload = gzip.decompress(payload)
+
+        import fitdecode  # Installed in CI; imported lazily for non-FIT sync paths.
+        laps = []
+        with fitdecode.FitReader(io.BytesIO(payload)) as fit:
+            for frame in fit:
+                if (frame.frame_type != fitdecode.FIT_FRAME_DATA
+                        or frame.name != "lap"):
+                    continue
+                fields = {
+                    field.name: field.value
+                    for field in frame.fields
+                    if getattr(field, "name", None)
+                }
+                if fields:
+                    laps.append(fields)
+        return laps
+
+    def _fetch_original_fit_laps(self, activity_id: str) -> List[Dict]:
+        """Download and decode native lap messages from Intervals.icu's original file."""
+        url = f"{self.INTERVALS_BASE_URL}/activity/{activity_id}/file"
+        headers = {
+            "Authorization": f"Basic {self.intervals_auth}",
+            "Accept": "application/octet-stream"
+        }
+        try:
+            response = requests.get(url, headers=headers)
+            response.raise_for_status()
+            return self._parse_fit_lap_messages(response.content)
+        except Exception as e:
+            if self.debug:
+                print(f"    ⚠️  Could not read original FIT laps for {activity_id}: {e}")
+            return []
+
+    @staticmethod
+    def _format_fit_lap_metrics(raw_laps: List[Dict]) -> List[Dict]:
+        """Normalize native FIT lap summary messages without deriving boundaries."""
+        output = []
+        for raw in raw_laps or []:
+            if not isinstance(raw, dict):
+                continue
+            speed = raw.get("avg_speed")
+            distance = raw.get("total_distance")
+            elapsed = raw.get("total_elapsed_time")
+            moving = raw.get("total_timer_time")
+            duration = elapsed if isinstance(elapsed, (int, float)) and elapsed > 0 else moving
+            start_time = raw.get("start_time")
+            end_time = raw.get("timestamp")
+            if hasattr(start_time, "isoformat"):
+                start_time = start_time.isoformat()
+            if hasattr(end_time, "isoformat"):
+                end_time = end_time.isoformat()
+
+            lap = {
+                "lap_number": len(output) + 1,
+                "source": "original_fit",
+                "start_time": start_time,
+                "end_time": end_time,
+                "distance_m": distance,
+                "duration_secs": duration,
+                "elapsed_time_secs": elapsed,
+                "moving_time_secs": moving,
+                "avg_speed_mps": speed,
+                "avg_speed_kmh": round(speed * 3.6, 2)
+                    if isinstance(speed, (int, float)) and speed > 0 else None,
+                "avg_pace_sec_per_km": round(1000 / speed, 1)
+                    if isinstance(speed, (int, float)) and speed > 0 else None,
+                "avg_hr": raw.get("avg_heart_rate"),
+                "min_hr": raw.get("min_heart_rate"),
+                "max_hr": raw.get("max_heart_rate"),
+                "avg_cadence": raw.get("avg_cadence"),
+                "max_cadence": raw.get("max_cadence"),
+                "avg_power": raw.get("avg_power"),
+                "max_power": raw.get("max_power"),
+                "elevation_gain_m": raw.get("total_ascent"),
+                "elevation_loss_m": raw.get("total_descent"),
+                "intensity": raw.get("intensity"),
+                "lap_trigger": raw.get("lap_trigger"),
+            }
+            output.append({k: v for k, v in lap.items() if v is not None})
+        return output
+
     def _compute_lap_metrics(self, raw_laps: List[Dict], streams: Dict[str, List]) -> List[Dict]:
         """Aggregate aligned activity streams into metrics for each original device lap.
 
@@ -800,11 +892,18 @@ class IntervalsSync:
             raw_intervals = activity_detail.get("intervals", [])
             raw_laps = activity_detail.get("laps", [])
 
-            # Keep detected/structured intervals and aggregate original device laps separately.
+            # If the activity detail response has no native laps, try the original
+            # FIT file (not Intervals.icu's generated FIT) when one is available.
+            fit_laps = []
+            file_type = str(act.get("file_type") or "").lower()
+            if not raw_laps and file_type == "fit":
+                fit_laps = self._fetch_original_fit_laps(act_id)
+
+            # Keep detected/structured intervals and original device laps separate.
             segments = [self._format_interval_segment(iv) for iv in raw_intervals]
 
-            # Fetch streams once. Lap metrics need time/distance/HR/cadence/power/speed;
-            # DFA needs its own streams. Merge requirements to avoid a second API request.
+            # Fetch streams once. Lap metrics need streams only for API lap indexes;
+            # DFA still needs its own streams.
             stream_types = ["dfa_a1", "artifacts", "heartrate", "watts"]
             if raw_laps:
                 stream_types.extend(["time", "distance", "velocity_smooth", "cadence", "altitude"])
@@ -815,7 +914,17 @@ class IntervalsSync:
                 if self.debug:
                     print(f"    ⚠️  Stream fetch failed for {act_id}: {e}")
 
-            laps = self._compute_lap_metrics(raw_laps, streams)
+            if raw_laps:
+                laps = self._compute_lap_metrics(raw_laps, streams)
+                lap_source = "intervals_icu"
+            elif fit_laps:
+                laps = self._format_fit_lap_metrics(fit_laps)
+                lap_source = "original_fit"
+            else:
+                laps = []
+                lap_source = "none"
+                if self.debug:
+                    print(f"    No native laps for {act_id} (file_type={file_type or 'unknown'})")
 
             # DFA a1 session-level rollup from the same stream request.
             dfa_block = None
@@ -838,6 +947,8 @@ class IntervalsSync:
                     "intervals": segments,
                     "laps": laps,
                     "lap_count": len(laps),
+                    "lap_source": lap_source,
+                    **({"original_file_type": file_type} if file_type else {}),
                 }
                 if dfa_block is not None:
                     entry["dfa"] = dfa_block
