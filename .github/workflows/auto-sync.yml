@@ -1,6 +1,15 @@
 name: Auto-Sync Intervals.icu Data
 
 on:
+  # Run CI + sync after code/test/workflow changes land on main.
+  # Generated data commits do not match these paths, preventing sync loops.
+  push:
+    branches:
+      - main
+    paths:
+      - 'sync.py'
+      - 'tests/**'
+      - '.github/workflows/auto-sync.yml'
   schedule:
     # Run every 15 minutes
     - cron: '*/15 * * * *'
