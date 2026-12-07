@@ -4,7 +4,7 @@ Intervals.icu → GitHub/Local JSON Export
 Exports training data for LLM access.
 Supports both automated GitHub sync and manual local export.
 
-Version 3.108 - Fall back to parsing original FIT lap messages downloaded from Intervals.icu when icu_laps is absent; v3.107 reads icu_laps and v3.106 fixed elevation gain end-boundary aggregation.
+Version 3.109 - Derive FIT lap end timestamps and pace from start_time/duration/distance when source fields are missing or invalid; v3.108 added original FIT lap extraction.
 
 Version 3.103 - Athlete profile + notes + per-field unit labels: new top-level athlete_profile
   block in latest.json (date_of_birth, derived age, height_m, sex, location, timezone,
@@ -101,7 +101,7 @@ class IntervalsSync:
     HISTORY_FILE = "history.json"
     UPSTREAM_REPO = "CrankAddict/section-11"
     CHANGELOG_FILE = "changelog.json"
-    VERSION = "3.108"
+    VERSION = "3.109"
     INTERVALS_FILE = "intervals.json"
     ROUTES_FILE = "routes.json"
 
@@ -661,12 +661,30 @@ class IntervalsSync:
             elapsed = raw.get("total_elapsed_time")
             moving = raw.get("total_timer_time")
             duration = elapsed if isinstance(elapsed, (int, float)) and elapsed > 0 else moving
-            start_time = raw.get("start_time")
-            end_time = raw.get("timestamp")
+            start_time_value = raw.get("start_time")
+            end_time_value = raw.get("timestamp")
+            # FIT lap timestamps from some upstream files can be stale (e.g. every
+            # lap repeats the first timestamp). Prefer start_time + elapsed duration.
+            if isinstance(start_time_value, datetime) and isinstance(duration, (int, float)) and duration > 0:
+                end_time_value = start_time_value + timedelta(seconds=duration)
+            elif isinstance(start_time_value, str) and isinstance(duration, (int, float)) and duration > 0:
+                try:
+                    end_time_value = datetime.fromisoformat(start_time_value) + timedelta(seconds=duration)
+                except ValueError:
+                    pass
+            start_time = start_time_value
+            end_time = end_time_value
             if hasattr(start_time, "isoformat"):
                 start_time = start_time.isoformat()
             if hasattr(end_time, "isoformat"):
                 end_time = end_time.isoformat()
+
+            # Some FIT lap summaries omit avg_speed; derive it from their own
+            # recorded distance and elapsed time (not from a reconstructed track).
+            if (not isinstance(speed, (int, float)) or speed <= 0
+                    ) and isinstance(distance, (int, float)) and distance > 0
+                    and isinstance(duration, (int, float)) and duration > 0:
+                speed = distance / duration
 
             lap = {
                 "lap_number": len(output) + 1,
