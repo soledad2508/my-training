@@ -614,7 +614,7 @@ class IntervalsSync:
         activity file gzip-compressed. FIT files contain summary lap messages
         with device-recorded boundaries and per-lap metrics.
         """
-        if payload[:2] == b"\\x1f\\x8b":
+        if payload[:2] == b"\x1f\x8b":
             payload = gzip.decompress(payload)
 
         import fitdecode  # Installed in CI; imported lazily for non-FIT sync paths.
