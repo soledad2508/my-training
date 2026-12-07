@@ -33,6 +33,9 @@ class LapDataTests(unittest.TestCase):
         self.assertEqual(got[0]["avg_pace_sec_per_km"], 500)
         self.assertEqual(got[0]["avg_hr"], 105)
         self.assertEqual(got[1]["avg_hr"], 125)
+        # Elevation includes the end-boundary sample for each lap, while
+        # HR/cadence/power retain their existing end-exclusive sample window.
+        self.assertEqual(got[0]["elevation_gain_m"], 2)
         self.assertEqual(got[1]["elevation_gain_m"], 2)
 
     def test_lap_boundaries_survive_when_streams_are_missing(self):
