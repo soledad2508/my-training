@@ -681,9 +681,11 @@ class IntervalsSync:
 
             # Some FIT lap summaries omit avg_speed; derive it from their own
             # recorded distance and elapsed time (not from a reconstructed track).
-            if (not isinstance(speed, (int, float)) or speed <= 0
-                    ) and isinstance(distance, (int, float)) and distance > 0
-                    and isinstance(duration, (int, float)) and duration > 0:
+            if (
+                (not isinstance(speed, (int, float)) or speed <= 0)
+                and isinstance(distance, (int, float)) and distance > 0
+                and isinstance(duration, (int, float)) and duration > 0
+            ):
                 speed = distance / duration
 
             lap = {
