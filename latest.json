@@ -72,10 +72,10 @@
   },
   "metadata": {
     "athlete_id": "REDACTED",
-    "last_updated": "2026-12-07T01:08:19.670343",
+    "last_updated": "2026-12-07T01:08:59.083033",
     "data_range_days": 7,
     "extended_range_days": 28,
-    "version": "3.107"
+    "version": "3.108"
   },
   "athlete_profile": {
     "date_of_birth": "1992-08-25",
@@ -490,7 +490,7 @@
     "p_max": null,
     "power_model_source": "wellness.sportInfo",
     "vo2max": null,
-    "calculation_timestamp": "2026-12-07T01:08:19.669090",
+    "calculation_timestamp": "2026-12-07T01:08:59.081277",
     "data_quality": {
       "hrv_data_points": 6,
       "rhr_data_points": 6,
@@ -552,8 +552,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
-      "has_dfa": false
+      "has_laps": true,
+      "has_dfa": false,
+      "lap_count": 2
     },
     {
       "id": "i218837966",
@@ -603,8 +604,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
-      "has_dfa": false
+      "has_laps": true,
+      "has_dfa": false,
+      "lap_count": 22
     },
     {
       "id": "i218837887",
@@ -654,8 +656,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
-      "has_dfa": false
+      "has_laps": true,
+      "has_dfa": false,
+      "lap_count": 9
     },
     {
       "id": "i218431966",
@@ -705,8 +708,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
-      "has_dfa": false
+      "has_laps": true,
+      "has_dfa": false,
+      "lap_count": 19
     },
     {
       "id": "i218013139",
@@ -756,8 +760,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
-      "has_dfa": false
+      "has_laps": true,
+      "has_dfa": false,
+      "lap_count": 17
     },
     {
       "id": "i217592793",
@@ -807,8 +812,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
-      "has_dfa": false
+      "has_laps": true,
+      "has_dfa": false,
+      "lap_count": 2
     },
     {
       "id": "i217351653",
@@ -909,8 +915,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
-      "has_dfa": false
+      "has_laps": true,
+      "has_dfa": false,
+      "lap_count": 14
     },
     {
       "id": "i216710184",
@@ -960,8 +967,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
-      "has_dfa": false
+      "has_laps": true,
+      "has_dfa": false,
+      "lap_count": 3
     },
     {
       "id": "i216704434",
@@ -1011,8 +1019,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
-      "has_dfa": false
+      "has_laps": true,
+      "has_dfa": false,
+      "lap_count": 9
     },
     {
       "id": "i216696327",
@@ -1062,8 +1071,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
-      "has_dfa": false
+      "has_laps": true,
+      "has_dfa": false,
+      "lap_count": 2
     },
     {
       "id": "i215878851",
@@ -1113,8 +1123,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
-      "has_dfa": false
+      "has_laps": true,
+      "has_dfa": false,
+      "lap_count": 13
     },
     {
       "id": "i215523814",
@@ -1164,8 +1175,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
-      "has_dfa": false
+      "has_laps": true,
+      "has_dfa": false,
+      "lap_count": 13
     },
     {
       "id": "i215150813",
@@ -1215,8 +1227,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
-      "has_dfa": false
+      "has_laps": true,
+      "has_dfa": false,
+      "lap_count": 21
     },
     {
       "id": "i214744695",
@@ -1266,8 +1279,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
-      "has_dfa": false
+      "has_laps": true,
+      "has_dfa": false,
+      "lap_count": 6
     },
     {
       "id": "i214508045",
@@ -1317,8 +1331,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
-      "has_dfa": false
+      "has_laps": true,
+      "has_dfa": false,
+      "lap_count": 12
     },
     {
       "id": "i214490318",
@@ -1368,8 +1383,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
-      "has_dfa": false
+      "has_laps": true,
+      "has_dfa": false,
+      "lap_count": 3
     },
     {
       "id": "i214328115",
@@ -1419,8 +1435,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
-      "has_dfa": false
+      "has_laps": true,
+      "has_dfa": false,
+      "lap_count": 2
     },
     {
       "id": "i213976624",
@@ -1470,8 +1487,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
-      "has_dfa": false
+      "has_laps": true,
+      "has_dfa": false,
+      "lap_count": 12
     },
     {
       "id": "i213467804",
@@ -1521,8 +1539,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
-      "has_dfa": false
+      "has_laps": true,
+      "has_dfa": false,
+      "lap_count": 3
     },
     {
       "id": "i213016508",
@@ -1572,8 +1591,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
-      "has_dfa": false
+      "has_laps": true,
+      "has_dfa": false,
+      "lap_count": 19
     },
     {
       "id": "i212659668",
@@ -1623,8 +1643,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
-      "has_dfa": false
+      "has_laps": true,
+      "has_dfa": false,
+      "lap_count": 16
     },
     {
       "id": "i212296331",
@@ -1674,8 +1695,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
-      "has_dfa": false
+      "has_laps": true,
+      "has_dfa": false,
+      "lap_count": 3
     },
     {
       "id": "i212291105",
@@ -1725,8 +1747,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
-      "has_dfa": false
+      "has_laps": true,
+      "has_dfa": false,
+      "lap_count": 10
     },
     {
       "id": "i212280335",
@@ -1776,8 +1799,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
-      "has_dfa": false
+      "has_laps": true,
+      "has_dfa": false,
+      "lap_count": 2
     },
     {
       "id": "i211861518",
@@ -1827,8 +1851,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
+      "has_laps": true,
       "has_dfa": false,
+      "lap_count": 7,
       "description": "\ud83d\udcca IntervalCoach Analysis\nWorkout score: 7/10\nTSS: 31\nTraining stimulus: mixed\n\n\ud83d\udcc8 Progress (vs 7 weeks ago) \u2014 \"Qu\u1eadn 2 Cha\u0323y\", September 25\nHR: -10 bpm\nTrend: Progressing\n\n\ud83d\udd17 interval.coach/r/9R5WVT"
     },
     {
@@ -1879,8 +1904,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
+      "has_laps": true,
       "has_dfa": false,
+      "lap_count": 12,
       "description": "\ud83d\udcca IntervalCoach Analysis\nWorkout score: 7/10\nTSS: 57\nTraining stimulus: mixed\nEst. recovery: 36h\n\n\ud83d\udcc8 Progress (vs 6 weeks ago) \u2014 \"IntervalCoach - Aerobic Endurance\", October 1\nHR: -4 bpm\nTrend: Regressing\n\n\ud83d\udd17 interval.coach/r/9R5WVT"
     },
     {
@@ -1931,8 +1957,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
-      "has_dfa": false
+      "has_laps": true,
+      "has_dfa": false,
+      "lap_count": 1
     },
     {
       "id": "i211456548",
@@ -1982,8 +2009,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
+      "has_laps": true,
       "has_dfa": false,
+      "lap_count": 2,
       "description": "\ud83d\udcca IntervalCoach Analysis\nTSS: 3\nTraining stimulus: mixed\n\n\ud83d\udcc8 Progress (vs 6 weeks ago) \u2014 \"IntervalCoach - Endurance + Sprints\", September 30\nHR: -14 bpm\nTrend: Progressing\n\n\ud83d\udd17 interval.coach/r/9R5WVT"
     },
     {
@@ -2034,8 +2062,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
+      "has_laps": true,
       "has_dfa": false,
+      "lap_count": 22,
       "description": "\ud83d\udcca IntervalCoach Analysis\nTSS: 59\nTraining stimulus: mixed\nEst. recovery: 12h\n\n\ud83d\udcc8 Progress (vs 6 weeks ago) \u2014 \"IntervalCoach - Aerobic Endurance\", October 3\nHR: -4 bpm\nTrend: Progressing\n\n\ud83d\udd17 interval.coach/r/9R5WVT"
     },
     {
@@ -2086,8 +2115,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
+      "has_laps": true,
       "has_dfa": false,
+      "lap_count": 3,
       "description": "\ud83d\udcca IntervalCoach Analysis\nTSS: 7\nTraining stimulus: mixed\n\n\ud83d\udcc8 Progress (vs 6 weeks ago) \u2014 \"IntervalCoach - Endurance + Sprints\", September 30\nHR: +1 bpm\nTrend: Progressing\n\n\ud83d\udd17 interval.coach/r/9R5WVT"
     },
     {
@@ -2138,8 +2168,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
+      "has_laps": true,
       "has_dfa": false,
+      "lap_count": 15,
       "description": "\ud83d\udcca IntervalCoach Analysis\nWorkout score: 7/10\nTSS: 73\nTraining stimulus: mixed\nEst. recovery: 12h\n\n\ud83d\udcc8 Progress (vs 2 weeks ago) \u2014 \"IntervalCoach - Endurance Run\", November 1\nHR: -4 bpm\nTrend: Progressing\n\n\ud83d\udd17 interval.coach/r/9R5WVT"
     },
     {
@@ -2190,8 +2221,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
-      "has_dfa": false
+      "has_laps": true,
+      "has_dfa": false,
+      "lap_count": 2
     },
     {
       "id": "i209809286",
@@ -2293,8 +2325,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
+      "has_laps": true,
       "has_dfa": false,
+      "lap_count": 9,
       "description": "\ud83d\udcca IntervalCoach Analysis\nWorkout score: 7/10\nTSS: 26\nTraining stimulus: mixed\n\n\ud83d\udcc8 Progress (vs 2 weeks ago) \u2014 \"IntervalCoach - Endurance Tempo\", October 31\nHR: -1 bpm\nTrend: Stable\n\n\ud83d\udd17 interval.coach/r/9R5WVT"
     },
     {
@@ -2345,8 +2378,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
+      "has_laps": true,
       "has_dfa": false,
+      "lap_count": 2,
       "description": "\ud83d\udcca IntervalCoach Analysis\nTSS: 12\nTraining stimulus: mixed\n\n\ud83d\udcc8 Progress (vs 2 weeks ago) \u2014 \"Qu\u1eadn 2 Cha\u0323y\", October 29\nHR: +5 bpm\nTrend: Regressing\n\n\ud83d\udd17 interval.coach/r/9R5WVT"
     },
     {
@@ -2397,8 +2431,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
+      "has_laps": true,
       "has_dfa": false,
+      "lap_count": 9,
       "description": "\ud83d\udcca IntervalCoach Analysis\nTSS: 42\nTraining stimulus: mixed\nEst. recovery: 58h\n\n\ud83d\udd17 interval.coach/r/9R5WVT"
     },
     {
@@ -2449,8 +2484,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
-      "has_dfa": false
+      "has_laps": true,
+      "has_dfa": false,
+      "lap_count": 1
     },
     {
       "id": "i208936288",
@@ -2500,8 +2536,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
+      "has_laps": true,
       "has_dfa": false,
+      "lap_count": 7,
       "description": "\ud83d\udcca IntervalCoach Analysis\nWorkout score: 7/10\nTSS: 27\nTraining stimulus: mixed\n\n\ud83d\udcc8 Progress (vs 4 weeks ago) \u2014 \"IntervalCoach - Recovery Run\", October 13\nHR: -11 bpm\nTrend: Progressing\n\n\ud83d\udd17 interval.coach/r/9R5WVT"
     },
     {
@@ -2552,8 +2589,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
+      "has_laps": true,
       "has_dfa": false,
+      "lap_count": 15,
       "description": "\ud83d\udcca IntervalCoach Analysis\nTSS: 50\nTraining stimulus: mixed\nEst. recovery: 34h\n\n\ud83d\udcc8 Progress (vs 2 weeks ago) \u2014 \"Qu\u1eadn 2 Cha\u0323y\", October 27\nHR: +2 bpm\nTrend: Stable\n\n\ud83d\udd17 interval.coach/r/9R5WVT"
     },
     {
@@ -2604,8 +2642,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
+      "has_laps": true,
       "has_dfa": false,
+      "lap_count": 3,
       "description": "\ud83d\udcca IntervalCoach Analysis\nTSS: 9\nTraining stimulus: mixed\n\n\ud83d\udcc8 Progress (vs 5 weeks ago) \u2014 \"Qu\u1eadn Ng\u0169 H\u00e0nh S\u01a1n Ch\u1ea1y \u0111\u01b0\u1eddng m\u00f2n\", October 2\nTrend: Stable\n\n\ud83d\udd17 interval.coach/r/9R5WVT"
     },
     {
@@ -2656,8 +2695,9 @@
         }
       },
       "has_intervals": true,
-      "has_laps": false,
+      "has_laps": true,
       "has_dfa": false,
+      "lap_count": 11,
       "description": "\ud83d\udcca IntervalCoach Analysis\nTSS: 54\nTraining stimulus: mixed\nEst. recovery: 12h\n\n\ud83d\udcc8 Progress (vs 6 weeks ago) \u2014 \"Qu\u1eadn 2 Cha\u0323y\", September 25\nHR: +5 bpm\nTrend: Progressing\n\n\ud83d\udd17 interval.coach/r/9R5WVT"
     }
   ],
