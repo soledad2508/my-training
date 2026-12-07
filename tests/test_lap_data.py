@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import Mock, patch
 
 from sync import IntervalsSync
 
@@ -10,6 +11,23 @@ class LapDataTests(unittest.TestCase):
         self.assertTrue(IntervalsSync._is_lap_interval({"type": "MANUAL-LAP"}))
         self.assertFalse(IntervalsSync._is_lap_interval({"type": "WORK"}))
         self.assertFalse(IntervalsSync._is_lap_interval({"type": "REST"}))
+
+    @patch("sync.requests.get")
+    def test_fetch_activity_intervals_reads_icu_laps(self, mock_get):
+        raw_lap = {"start_index": 0, "end_index": 60, "name": "Device Lap 1"}
+        response = Mock()
+        response.json.return_value = {
+            "icu_intervals": [{"type": "WORK"}],
+            "icu_laps": [raw_lap],
+        }
+        mock_get.return_value = response
+
+        sync = IntervalsSync.__new__(IntervalsSync)
+        sync.intervals_auth = "test-auth"
+        got = sync._fetch_activity_intervals("i123456")
+
+        self.assertEqual(got["intervals"], [{"type": "WORK"}])
+        self.assertEqual(got["laps"], [raw_lap])
 
     def test_original_laps_are_aggregated_from_streams(self):
         laps = [
