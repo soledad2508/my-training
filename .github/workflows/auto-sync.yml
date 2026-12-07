@@ -40,7 +40,7 @@ jobs:
       
       - name: Install dependencies
         run: |
-          pip install requests
+          pip install requests fitdecode
       
       - name: Run history integrity tests
         run: |
