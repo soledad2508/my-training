@@ -4,7 +4,7 @@ Intervals.icu → GitHub/Local JSON Export
 Exports training data for LLM access.
 Supports both automated GitHub sync and manual local export.
 
-Version 3.105 - Lap/split detail: retain lap records from icu_intervals, expose pace/distance/HR/cadence/power and lap flags; 30-day detail retention.
+Version 3.106 - Fix lap elevation gain aggregation to include the end-boundary altitude sample; preserve existing HR/cadence/power sample windows. Lap/split detail retention remains 30 days.
 
 Version 3.103 - Athlete profile + notes + per-field unit labels: new top-level athlete_profile
   block in latest.json (date_of_birth, derived age, height_m, sex, location, timezone,
@@ -99,7 +99,7 @@ class IntervalsSync:
     HISTORY_FILE = "history.json"
     UPSTREAM_REPO = "CrankAddict/section-11"
     CHANGELOG_FILE = "changelog.json"
-    VERSION = "3.105"
+    VERSION = "3.106"
     INTERVALS_FILE = "intervals.json"
     ROUTES_FILE = "routes.json"
 
@@ -706,7 +706,14 @@ class IntervalsSync:
                     lap["max_" + suffix] = max(sample_values)
                     lap["min_" + suffix] = min(sample_values)
 
-            altitudes = values_for("altitude", start, end)
+            # Elevation gain must include the sample at end_index: lap duration and
+            # distance are measured from the start sample through that boundary.
+            altitude_values = streams.get("altitude") or []
+            altitude_end = min(end + 1, len(altitude_values))
+            altitudes = [
+                value for value in altitude_values[start:altitude_end]
+                if isinstance(value, (int, float))
+            ]
             if len(altitudes) > 1:
                 lap["elevation_gain_m"] = round(sum(
                     max(0, altitudes[i] - altitudes[i - 1])
