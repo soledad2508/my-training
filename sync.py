@@ -4,7 +4,7 @@ Intervals.icu → GitHub/Local JSON Export
 Exports training data for LLM access.
 Supports both automated GitHub sync and manual local export.
 
-Version 3.106 - Fix lap elevation gain aggregation to include the end-boundary altitude sample; preserve existing HR/cadence/power sample windows. Lap/split detail retention remains 30 days.
+Version 3.107 - Read original device laps from Intervals.icu's icu_laps field (with legacy laps fallback); v3.106 also fixed elevation gain end-boundary aggregation.
 
 Version 3.103 - Athlete profile + notes + per-field unit labels: new top-level athlete_profile
   block in latest.json (date_of_birth, derived age, height_m, sex, location, timezone,
@@ -99,7 +99,7 @@ class IntervalsSync:
     HISTORY_FILE = "history.json"
     UPSTREAM_REPO = "CrankAddict/section-11"
     CHANGELOG_FILE = "changelog.json"
-    VERSION = "3.106"
+    VERSION = "3.107"
     INTERVALS_FILE = "intervals.json"
     ROUTES_FILE = "routes.json"
 
@@ -275,7 +275,9 @@ class IntervalsSync:
             response.raise_for_status()
             data = response.json()
             intervals = data.get("icu_intervals", [])
-            laps = data.get("laps", [])
+            # Intervals.icu exposes original device laps as "icu_laps".
+            # Keep "laps" as a compatibility fallback for older/alternate payloads.
+            laps = data.get("icu_laps") or data.get("laps") or []
             return {
                 "intervals": intervals if isinstance(intervals, list) else [],
                 "laps": laps if isinstance(laps, list) else [],
