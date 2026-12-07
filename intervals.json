@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-07T00:43:30.645794",
-  "version": "3.106",
-  "script_hash": "b5624cf61ea6",
+  "generated_at": "2026-12-07T00:44:59.344560",
+  "version": "3.107",
+  "script_hash": "553d29c57c9d",
   "scan_hours": 72,
   "retention_days": 30,
   "detail_schema": "laps-v1",
