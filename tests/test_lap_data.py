@@ -1,4 +1,6 @@
+import gzip
 import unittest
+from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 from sync import IntervalsSync
@@ -28,6 +30,72 @@ class LapDataTests(unittest.TestCase):
 
         self.assertEqual(got["intervals"], [{"type": "WORK"}])
         self.assertEqual(got["laps"], [raw_lap])
+
+    def test_parse_fit_lap_messages_reads_gzip_fit_lap_records(self):
+        lap_frame = SimpleNamespace(
+            frame_type=1,
+            name="lap",
+            fields=[
+                SimpleNamespace(name="total_distance", value=1000.0),
+                SimpleNamespace(name="total_timer_time", value=300.0),
+            ],
+        )
+        other_frame = SimpleNamespace(frame_type=1, name="record", fields=[])
+        class FakeFitReader:
+            def __init__(self, source):
+                self.source = source
+            def __enter__(self):
+                return iter([other_frame, lap_frame])
+            def __exit__(self, exc_type, exc, tb):
+                return False
+
+        fake_fitdecode = SimpleNamespace(FitReader=FakeFitReader, FIT_FRAME_DATA=1)
+        sync = IntervalsSync.__new__(IntervalsSync)
+        with patch.dict("sys.modules", {"fitdecode": fake_fitdecode}):
+            got = sync._parse_fit_lap_messages(gzip.compress(b"fake-fit-payload"))
+
+        self.assertEqual(got, [{"total_distance": 1000.0, "total_timer_time": 300.0}])
+
+    def test_format_fit_lap_metrics_preserves_native_summary(self):
+        got = IntervalsSync._format_fit_lap_metrics([
+            {
+                "start_time": "2026-12-06T04:16:51",
+                "timestamp": "2026-12-06T04:21:51",
+                "total_distance": 1000.0,
+                "total_elapsed_time": 300.0,
+                "total_timer_time": 298.0,
+                "avg_speed": 3.3333333,
+                "avg_heart_rate": 155,
+                "max_heart_rate": 166,
+                "avg_cadence": 88,
+                "avg_power": 220,
+                "total_ascent": 4,
+            }
+        ])
+        self.assertEqual(len(got), 1)
+        self.assertEqual(got[0]["source"], "original_fit")
+        self.assertEqual(got[0]["distance_m"], 1000.0)
+        self.assertEqual(got[0]["duration_secs"], 300.0)
+        self.assertEqual(got[0]["moving_time_secs"], 298.0)
+        self.assertEqual(got[0]["avg_pace_sec_per_km"], 300.0)
+        self.assertEqual(got[0]["avg_hr"], 155)
+        self.assertEqual(got[0]["avg_power"], 220)
+        self.assertEqual(got[0]["elevation_gain_m"], 4)
+
+    @patch.object(IntervalsSync, "_parse_fit_lap_messages", return_value=[{"total_distance": 1000}])
+    @patch("sync.requests.get")
+    def test_fetch_original_fit_laps_uses_original_file_endpoint(self, mock_get, mock_parse):
+        response = Mock()
+        response.content = b"fit-payload"
+        mock_get.return_value = response
+
+        sync = IntervalsSync.__new__(IntervalsSync)
+        sync.intervals_auth = "test-auth"
+        got = sync._fetch_original_fit_laps("i123456")
+
+        self.assertEqual(got, [{"total_distance": 1000}])
+        self.assertIn("/activity/i123456/file", mock_get.call_args.args[0])
+        mock_parse.assert_called_once_with(b"fit-payload")
 
     def test_original_laps_are_aggregated_from_streams(self):
         laps = [
