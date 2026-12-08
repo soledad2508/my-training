@@ -72,7 +72,7 @@
   },
   "metadata": {
     "athlete_id": "REDACTED",
-    "last_updated": "2026-12-08T00:47:16.738238",
+    "last_updated": "2026-12-08T11:34:34.602544",
     "data_range_days": 7,
     "extended_range_days": 28,
     "version": "3.109"
@@ -132,7 +132,7 @@
     },
     "phase_context": {
       "phase": "Build",
-      "phase_week": 1,
+      "phase_week": 4,
       "amber_threshold": 3,
       "modifier_applied": "build_loosened"
     },
@@ -143,8 +143,8 @@
   },
   "history": {
     "available": true,
-    "last_generated": "2026-12-06",
-    "age_days": 1,
+    "last_generated": "2026-12-08",
+    "age_days": 0,
     "total_months": 83,
     "history_confidence": "high"
   },
@@ -233,7 +233,7 @@
       "respiration": null,
       "body_fat_pct": null,
       "abdomen_cm": null,
-      "steps": 8406,
+      "steps": 10858,
       "hydration_volume_l": null,
       "kcal_consumed": null,
       "carbohydrates_g": null,
@@ -462,8 +462,8 @@
         "data_quality": "good",
         "stream_agreement": null
       },
-      "previous_phase": null,
-      "phase_duration_weeks": 1,
+      "previous_phase": "Build",
+      "phase_duration_weeks": 4,
       "dossier_declared": null,
       "dossier_agreement": null
     },
@@ -490,7 +490,7 @@
     "p_max": null,
     "power_model_source": "wellness.sportInfo",
     "vo2max": 55.0,
-    "calculation_timestamp": "2026-12-08T00:47:16.736595",
+    "calculation_timestamp": "2026-12-08T11:34:34.601265",
     "data_quality": {
       "hrv_data_points": 7,
       "rhr_data_points": 7,
@@ -3016,7 +3016,7 @@
       "respiration": null,
       "body_fat_pct": null,
       "abdomen_cm": null,
-      "steps": 8406,
+      "steps": 10858,
       "hydration_volume_l": null,
       "kcal_consumed": null,
       "carbohydrates_g": null,
