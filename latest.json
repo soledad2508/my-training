@@ -72,7 +72,7 @@
   },
   "metadata": {
     "athlete_id": "REDACTED",
-    "last_updated": "2026-12-13T02:19:17.019555",
+    "last_updated": "2026-12-13T16:22:33.970513",
     "data_range_days": 7,
     "extended_range_days": 28,
     "version": "3.109"
@@ -459,7 +459,7 @@
           "current_week_hard_days_completed": 0,
           "current_week_hard_days_total": 1,
           "race_proximity": 42,
-          "next_week_load": 0.63,
+          "next_week_load": 0.92,
           "plan_coverage_current_week": 0.1,
           "plan_coverage_next_week": 0.5
         },
@@ -494,7 +494,7 @@
     "p_max": null,
     "power_model_source": "wellness.sportInfo",
     "vo2max": 55.0,
-    "calculation_timestamp": "2026-12-13T02:19:17.017816",
+    "calculation_timestamp": "2026-12-13T16:22:33.968675",
     "data_quality": {
       "hrv_data_points": 5,
       "rhr_data_points": 7,
@@ -2940,18 +2940,18 @@
       "description": "Warmup\n- 12m Z2 HR\n\nMain Set\n- Drop 1 11m Z4 HR\n- Recovery 2m Z2 HR\n- Drop 2 11m Z4 HR\n- Recovery 2m Z2 HR\n- Drop 3 11m Z3 HR\n- Recovery 2m Z2 HR\n- Drop 4 11m Z3 HR\n\nCooldown\n- 9m Z2 HR\n\n[Weekly Plan - Peak \u00b7 type:reversedProgression \u00b7 v:1]"
     },
     {
-      "id": 167859099,
+      "id": 168072305,
       "date": "2026-12-20",
-      "name": "IntervalCoach - Runner Calf, Shin & Spring",
+      "name": "IntervalCoach - 7x8 Tempo Kicks",
       "type": "WORKOUT",
-      "sport_type": "WeightTraining",
-      "planned_tss": 17,
-      "duration_hours": 0.67,
-      "duration_formatted": "40m",
-      "workout_summary": null,
+      "sport_type": "Run",
+      "planned_tss": 102,
+      "duration_hours": 1.51,
+      "duration_formatted": "1h30m30s",
+      "workout_summary": "17m | 7\u00d78m / 30s rec | 14m",
       "has_terrain": false,
       "start_time": "09:00",
-      "description": "Runner Calf, Shin & Spring\n\nCalves, Achilles, hips and single-leg strength, with light plyometrics for a springier stride\n\n1. Pogo Hops: 3 sets \u00d7 15 reps (After 5 minutes of easy jogging or skipping, small, quick, quiet bounces off the balls of the feet; stop if your shins, Achilles or feet hurt, and skip the jumps if you have a current shin or Achilles complaint) [Rest: 60 sec]\n2. A-Skips: 2 sets \u00d7 20 m (Drive the knee up and land under the hip; stop if you feel a sharp pain) [Rest: 45 sec]\n3. Split Squat: 3 sets \u00d7 8 reps each leg (Front knee tracks over the toes; hold dumbbells once bodyweight is easy) [Rest: 60 sec]\n4. Single Leg Glute Bridge: 3 sets \u00d7 10 reps each leg (Keep hips level throughout) [Rest: 45 sec]\n5. Calf Raises (Single leg): 3 sets \u00d7 12 reps each leg (Straight knee, heel off a step, 3 seconds down; lower to level, not below, if your heel insertion hurts) [Rest: 45 sec]\n6. Bent-Knee Calf Raise: 3 sets \u00d7 15 reps each leg (Knee bent to about 30-45 degrees, heel off a step; works the soleus and Achilles. Lower to level, not below, if your heel insertion hurts) [Rest: 45 sec]\n7. Side Plank with Leg Lift: 2 sets \u00d7 8 reps each side (From a side plank, lift the top leg slowly; keep the hips high and stacked) [Rest: 30 sec]\n8. Banded Lateral Walk: 2 sets \u00d7 12 reps each side (Band above the knees, slight squat, toes forward, small steps) [Rest: 30 sec]\n9. Tibialis Raise: 2 sets \u00d7 15 reps (Back against a wall, heels forward, lift the toes towards the shins) [Rest: 30 sec]\n\nPeak phase: moderate weight, lower volume (2-3 sets) to maintain without fatigue.\n\n[Duration: ~40 min]\n[Exercises \u00b7 pogoHops 3x15 rest 60 sec \u00b7 aSkips 2x20 m rest 45 sec \u00b7 splitSquat 3x8 side rest 60 sec \u00b7 singleLegGluteBridge 3x10 side rest 45 sec \u00b7 singleLegCalfRaises 3x12 side rest 45 sec \u00b7 bentKneeCalfRaise 3x15 side rest 45 sec \u00b7 sidePlankLegLift 2x8 side rest 30 sec \u00b7 lateralBandWalk 2x12 side rest 30 sec \u00b7 tibialisRaise 2x15 rest 30 sec]\n\n[Weekly Plan - Peak \u00b7 type:runner-specific-strength \u00b7 v:1]"
+      "description": "Warmup\n- 17m Z2 HR\n\nMain Set\n7x\n- Tempo 8m Z3 HR\n- Surge 30s\n\nCooldown\n- 14m Z2 HR\n\n[Weekly Plan - Peak \u00b7 type:racePaceSurges \u00b7 v:1]"
     },
     {
       "id": 146157134,
@@ -2968,11 +2968,11 @@
     }
   ],
   "workout_summary_stats": {
-    "attempted": 4,
-    "success": 1,
-    "patternA": 1,
+    "attempted": 5,
+    "success": 2,
+    "patternA": 2,
     "patternB": 0,
-    "bail_no_workout_doc": 2,
+    "bail_no_workout_doc": 1,
     "bail_no_match": 3
   },
   "weekly_summary": {
