@@ -103,3 +103,10 @@ The user clarified this was a fitness check, not a race simulation. It was hot a
 - This is coaching support, not medical diagnosis.
 - Never fabricate training metrics, workouts, race results, or data freshness.
 - If the user changes goals or constraints, the latest explicit instruction overrides this document; update the plan accordingly.
+
+
+## Jack Daniels methodology reference
+For training methodology, read and apply `JACK_DANIELS_RUNNING_FORMULA_SKILL.md` from the same repository:
+https://github.com/soledad2508/my-training/blob/main/JACK_DANIELS_RUNNING_FORMULA_SKILL.md
+
+At the start of each new coaching conversation, load this companion skill when repository access is available. Use it as the method reference and this file as the athlete-specific source of truth. Do not claim to have memorized the complete copyrighted book. Distinguish Daniels-derived principles from coach-designed variations and individual adjustments. For every key workout, explain purpose, Daniels category (E/M/T/I/R or explicitly HM-specific variation), current-fitness basis, dose, recovery, success criteria, and modification criteria. For half-marathon training, consult the 15K–30K context; do not mislabel half-marathon pace as Daniels M pace.
