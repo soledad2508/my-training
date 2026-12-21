@@ -72,7 +72,7 @@
   },
   "metadata": {
     "athlete_id": "REDACTED",
-    "last_updated": "2026-12-21T17:13:04.292200",
+    "last_updated": "2026-12-21T23:35:02.579783",
     "data_range_days": 7,
     "extended_range_days": 28,
     "version": "3.109"
@@ -111,9 +111,9 @@
       },
       "rhr": {
         "status": "green",
-        "value": 46,
-        "baseline_7d": 45.1,
-        "delta_bpm": 0.9
+        "value": 45,
+        "baseline_7d": 45,
+        "delta_bpm": 0
       },
       "sleep": {
         "status": "green",
@@ -126,8 +126,8 @@
       },
       "ri": {
         "status": "green",
-        "value": 1.1,
-        "value_yesterday": 1.09
+        "value": 1.12,
+        "value_yesterday": 1.08
       },
       "tsb": {
         "status": "green",
@@ -215,7 +215,7 @@
     },
     "current_metrics": {
       "weight_kg": 65.5,
-      "resting_hr": 46,
+      "resting_hr": 45,
       "hrv": 112.0,
       "sleep_quality": 2,
       "sleep_hours": 7.35,
@@ -237,7 +237,7 @@
       "respiration": null,
       "body_fat_pct": null,
       "abdomen_cm": null,
-      "steps": 3221,
+      "steps": 7809,
       "hydration_volume_l": null,
       "kcal_consumed": null,
       "carbohydrates_g": null,
@@ -249,14 +249,14 @@
     }
   },
   "derived_metrics": {
-    "recovery_index": 1.1,
-    "recovery_index_yesterday": 1.09,
+    "recovery_index": 1.12,
+    "recovery_index_yesterday": 1.08,
     "hrv_baseline_7d": 99.6,
-    "rhr_baseline_7d": 45.1,
+    "rhr_baseline_7d": 45,
     "hrv_baseline_28d": 105.3,
     "rhr_baseline_28d": 44.4,
     "latest_hrv": 112.0,
-    "latest_rhr": 46,
+    "latest_rhr": 45,
     "acwr": 0.92,
     "acwr_interpretation": "optimal",
     "monotony": 1.4,
@@ -455,13 +455,13 @@
         },
         "stream_2": {
           "planned_tss_delta": 0.62,
-          "hard_sessions_planned": 4,
+          "hard_sessions_planned": 5,
           "current_week_hard_days_completed": 0,
-          "current_week_hard_days_total": 4,
+          "current_week_hard_days_total": 5,
           "race_proximity": 34,
-          "next_week_load": null,
-          "plan_coverage_current_week": 0.4,
-          "plan_coverage_next_week": 0.0
+          "next_week_load": 0.21,
+          "plan_coverage_current_week": 0.5,
+          "plan_coverage_next_week": 0.1
         },
         "data_quality": "good",
         "stream_agreement": null
@@ -494,7 +494,7 @@
     "p_max": null,
     "power_model_source": "wellness.sportInfo",
     "vo2max": null,
-    "calculation_timestamp": "2026-12-21T17:13:04.290929",
+    "calculation_timestamp": "2026-12-21T23:35:02.578870",
     "data_quality": {
       "hrv_data_points": 7,
       "rhr_data_points": 7,
@@ -2774,7 +2774,7 @@
     {
       "date": "2026-12-21",
       "weight_kg": null,
-      "resting_hr": 46,
+      "resting_hr": 45,
       "hrv_rmssd": 112.0,
       "hrv_sdnn": null,
       "sleep_hours": 7.35,
@@ -2800,7 +2800,7 @@
       "respiration": null,
       "body_fat_pct": null,
       "abdomen_cm": null,
-      "steps": 3221,
+      "steps": 7809,
       "hydration_volume_l": null,
       "kcal_consumed": null,
       "carbohydrates_g": null,
@@ -2813,22 +2813,36 @@
   ],
   "planned_workouts": [
     {
-      "id": 168958618,
+      "id": 172132567,
       "date": "2026-12-22",
+      "name": "IntervalCoach - S\u1ee9c M\u1ea1nh Cho Runner",
+      "type": "WORKOUT",
+      "sport_type": "WeightTraining",
+      "planned_tss": 19,
+      "duration_hours": 0.75,
+      "duration_formatted": "45m",
+      "workout_summary": null,
+      "has_terrain": false,
+      "start_time": "09:00",
+      "description": "S\u1ee9c M\u1ea1nh Cho Runner\n\n\u1ed4n \u0111\u1ecbnh h\u00f4ng v\u00e0 s\u1ee9c m\u1ea1nh m\u1ed9t ch\u00e2n \u0111\u1ec3 ph\u00f2ng ng\u1eeba ch\u1ea5n th\u01b0\u01a1ng\n\n1. Single Leg Squat (ti\u1ebfn tr\u00ecnh Pistol): 4 hi\u1ec7p \u00d7 8 l\u1ea7n m\u1ed7i ch\u00e2n (D\u00f9ng gh\u1ebf ho\u1eb7c t\u01b0\u1eddng \u0111\u1ec3 gi\u1eef th\u0103ng b\u1eb1ng n\u1ebfu c\u1ea7n) [Ngh\u1ec9: 45 sec]\n2. Clamshells: 4 hi\u1ec7p \u00d7 15 l\u1ea7n m\u1ed7i b\u00ean (\u0110eo d\u00e2y kh\u00e1ng l\u1ef1c quanh g\u1ed1i) [Ngh\u1ec9: 30 sec]\n3. Single Leg Deadlift: 4 hi\u1ec7p \u00d7 10 l\u1ea7n m\u1ed7i ch\u00e2n (T\u1eadp trung v\u00e0o th\u0103ng b\u1eb1ng v\u00e0 g\u1eadp h\u00f4ng) [Ngh\u1ec9: 45 sec]\n4. T\u0103ng C\u01b0\u1eddng C\u01a1 G\u1eadp H\u00f4ng: 4 hi\u1ec7p \u00d7 10 l\u1ea7n m\u1ed7i ch\u00e2n (\u0110\u1ee9ng n\u00e2ng g\u1ed1i v\u1edbi d\u00e2y kh\u00e1ng l\u1ef1c) [Ngh\u1ec9: 30 sec]\n5. Calf Raises (M\u1ed9t Ch\u00e2n): 4 hi\u1ec7p \u00d7 12 l\u1ea7n m\u1ed7i ch\u00e2n (Th\u1ef1c hi\u1ec7n \u0111\u1ee7 bi\u00ean \u0111\u1ed9 chuy\u1ec3n \u0111\u1ed9ng) [Ngh\u1ec9: 30 sec]\n6. Copenhagen Plank: 3 hi\u1ec7p \u00d7 20 sec m\u1ed7i b\u00ean (Plank nghi\u00eang v\u1edbi ch\u00e2n tr\u00ean \u0111\u1eb7t tr\u00ean gh\u1ebf b\u0103ng, t\u00e1c \u0111\u1ed9ng c\u01a1 kh\u00e9p \u0111\u00f9i v\u00e0 c\u01a1 l\u00f5i) [Ngh\u1ec9: 20 sec]\n\nPeak phase: moderate weight, lower volume (2-3 sets) to maintain without fatigue.\n\n[Th\u1eddi l\u01b0\u1ee3ng: ~45 ph\u00fat]\n[Exercises \u00b7 singleLegSquat 4x8 side rest 45 sec \u00b7 clamshells 4x15 side rest 30 sec \u00b7 singleLegDeadlift 4x10 side rest 45 sec \u00b7 hipFlexor 4x10 side rest 30 sec \u00b7 singleLegCalfRaises 4x12 side rest 30 sec \u00b7 copenhagenPlank 3x20 sec side rest 20 sec]\n\n[Athlete moved - was plan: Peak \u00b7 type:runner-specific \u00b7 v:1]"
+    },
+    {
+      "id": 168958618,
+      "date": "2026-12-23",
       "name": "IntervalCoach - Billat 15/15",
       "type": "WORKOUT",
       "sport_type": "Run",
-      "planned_tss": 38,
+      "planned_tss": 37,
       "duration_hours": 1.0,
       "duration_formatted": "1h",
       "workout_summary": "9m | 8m | 24\u00d715s / 15s rec | 4m | 24\u00d715s / 15s rec | 9m | 6m",
       "has_terrain": false,
       "start_time": "09:00",
-      "description": "Warmup\n- 9m Z2 HR\n\nMain Set\n- Endurance 8m Z2 HR\n\n24x\n- Hard 15s\n- Float 15s\n\nMain Set\n- Set Recovery 4m Z2 HR\n\n24x\n- Hard 15s\n- Float 15s\n\nRecovery\n- Endurance 9m Z2 HR\n\nCooldown\n- 6m Z2 HR\n\n[Weekly Plan - Peak \u00b7 type:vo2maxBillat15 \u00b7 v:1]"
+      "description": "Warmup\n- 9m Z2 HR\n\nMain Set\n- Endurance 8m Z2 HR\n\n24x\n- Hard 15s\n- Float 15s\n\nMain Set\n- Set Recovery 4m Z2 HR\n\n24x\n- Hard 15s\n- Float 15s\n\nRecovery\n- Endurance 9m Z2 HR\n\nCooldown\n- 6m Z2 HR\n\n[Athlete moved - was plan: Peak \u00b7 type:vo2maxBillat15 \u00b7 v:1]"
     },
     {
       "id": 171063737,
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "name": "IntervalCoach - S\u1ee9c b\u1ec1n t\u0103ng t\u1ed1c",
       "type": "WORKOUT",
       "sport_type": "Run",
@@ -2838,7 +2852,7 @@
       "workout_summary": "9m | 5\u00d78m / 30s rec | 5m30s",
       "has_terrain": false,
       "start_time": "09:00",
-      "description": "Warmup\n- 9m Z2 HR\n\nMain Set\n5x\n- Aerobic 8m Z2 HR\n- Pickup 30s\n\nCooldown\n- 5m30 Z2 HR\n\n[Weekly Plan - Peak \u00b7 type:enduranceWithPickups \u00b7 v:1]"
+      "description": "Warmup\n- 9m Z2 HR\n\nMain Set\n5x\n- Aerobic 8m Z2 HR\n- Pickup 30s\n\nCooldown\n- 5m30 Z2 HR\n\n[Athlete moved - was plan: Peak \u00b7 type:enduranceWithPickups \u00b7 v:1]"
     },
     {
       "id": 170686801,
@@ -2869,6 +2883,20 @@
       "description": "S\u1ee9c M\u1ea1nh Th\u00e2n D\u01b0\u1edbi\n\nS\u1ee9c m\u1ea1nh ch\u00e2n cho c\u00f4ng su\u1ea5t \u0111\u1ea1p xe v\u00e0 hi\u1ec7u qu\u1ea3 ch\u1ea1y b\u1ed9\n\n1. Goblet Squat: 3 hi\u1ec7p \u00d7 12 l\u1ea7n (T\u1ea1 \u0111\u1ec3 tr\u01b0\u1edbc ng\u1ef1c, h\u1ea1 ng\u01b0\u1eddi ng\u1ed3i v\u1ec1 g\u00f3t ch\u00e2n) [Ngh\u1ec9: 60 sec]\n2. Romanian Deadlift: 3 hi\u1ec7p \u00d7 10 l\u1ea7n (G\u1eadp h\u00f4ng, h\u01a1i g\u1eadp g\u1ed1i) [Ngh\u1ec9: 60 sec]\n3. Walking Lunges: 3 hi\u1ec7p \u00d7 10 l\u1ea7n m\u1ed7i ch\u00e2n (Gi\u1eef th\u00e2n tr\u00ean th\u1eb3ng, \u0111\u1ea7u g\u1ed1i th\u1eb3ng h\u00e0ng v\u1edbi m\u0169i ch\u00e2n) [Ngh\u1ec9: 45 sec]\n4. Step-ups: 3 hi\u1ec7p \u00d7 10 l\u1ea7n m\u1ed7i ch\u00e2n (D\u00f9ng gh\u1ebf ho\u1eb7c b\u1ee5c, \u0111\u1ea9y l\u1ef1c qua g\u00f3t ch\u00e2n) [Ngh\u1ec9: 45 sec]\n5. Calf Raises: 3 hi\u1ec7p \u00d7 15 l\u1ea7n (Th\u1ef1c hi\u1ec7n h\u1ebft bi\u00ean \u0111\u1ed9 chuy\u1ec3n \u0111\u1ed9ng, gi\u1eef \u1edf \u0111\u1ec9nh) [Ngh\u1ec9: 30 sec]\n6. Single Leg Glute Bridge: 3 hi\u1ec7p \u00d7 10 l\u1ea7n m\u1ed7i ch\u00e2n (Gi\u1eef h\u00f4ng th\u0103ng b\u1eb1ng trong su\u1ed1t \u0111\u1ed9ng t\u00e1c) [Ngh\u1ec9: 30 sec]\n\nPeak phase: moderate weight, lower volume (2-3 sets) to maintain without fatigue.\n\n[Th\u1eddi l\u01b0\u1ee3ng: ~45 ph\u00fat]\n[Exercises \u00b7 gobletSquat 3x12 rest 60 sec \u00b7 romanianDeadlift 3x10 rest 60 sec \u00b7 walkingLunges 3x10 side rest 45 sec \u00b7 stepUps 3x10 side rest 45 sec \u00b7 calfRaises 3x15 rest 30 sec \u00b7 singleLegGluteBridge 3x10 side rest 30 sec]\n\n[Weekly Plan - Peak \u00b7 type:lower-body-strength \u00b7 v:1]"
     },
     {
+      "id": 172132685,
+      "date": "2026-12-29",
+      "name": "IntervalCoach - Running Time Trial",
+      "type": "WORKOUT",
+      "sport_type": "Run",
+      "planned_tss": 61,
+      "duration_hours": 0.75,
+      "duration_formatted": "45m",
+      "workout_summary": null,
+      "has_terrain": false,
+      "start_time": "09:00",
+      "description_preview": "Warmup\n- 9m Z2 HR\nMain Set"
+    },
+    {
       "id": 146157134,
       "date": "2027-01-24",
       "name": "TET RUN",
@@ -2883,12 +2911,12 @@
     }
   ],
   "workout_summary_stats": {
-    "attempted": 3,
+    "attempted": 4,
     "success": 2,
     "patternA": 2,
     "patternB": 0,
-    "bail_no_workout_doc": 1,
-    "bail_no_match": 1
+    "bail_no_workout_doc": 2,
+    "bail_no_match": 2
   },
   "weekly_summary": {
     "total_training_hours": 6.52,
@@ -2896,7 +2924,7 @@
     "total_tss": 279,
     "activities_count": 10,
     "avg_hrv": 99.6,
-    "avg_resting_hr": 45.1
+    "avg_resting_hr": 45.0
   },
   "race_calendar": {
     "next_race": {
