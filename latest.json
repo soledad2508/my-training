@@ -72,7 +72,7 @@
   },
   "metadata": {
     "athlete_id": "REDACTED",
-    "last_updated": "2026-12-22T18:16:17.158057",
+    "last_updated": "2026-12-22T23:25:44.835135",
     "data_range_days": 7,
     "extended_range_days": 28,
     "version": "3.109"
@@ -467,7 +467,7 @@
           "race_proximity": 33,
           "next_week_load": 0.21,
           "plan_coverage_current_week": 0.5,
-          "plan_coverage_next_week": 0.1
+          "plan_coverage_next_week": 0.2
         },
         "data_quality": "good",
         "stream_agreement": null
@@ -500,7 +500,7 @@
     "p_max": null,
     "power_model_source": "wellness.sportInfo",
     "vo2max": 56.0,
-    "calculation_timestamp": "2026-12-22T18:16:17.156399",
+    "calculation_timestamp": "2026-12-22T23:25:44.833570",
     "data_quality": {
       "hrv_data_points": 7,
       "rhr_data_points": 7,
@@ -2954,6 +2954,20 @@
       "description": "Warmup\n- 9m Z2 HR\n\nMain Set\n- Time Trial 30m Z4 HR\n\nCooldown\n- 6m Z2 HR\n\n[Weekly Plan - Peak \u00b7 type:runTimeTrialTest \u00b7 v:1]"
     },
     {
+      "id": 172587368,
+      "date": "2026-12-30",
+      "name": "IntervalCoach - B\u1eafp Ch\u00e2n, \u1ed0ng Ch\u00e2n & \u0110\u1ed9 B\u1eadt Cho Runner",
+      "type": "WORKOUT",
+      "sport_type": "WeightTraining",
+      "planned_tss": 17,
+      "duration_hours": 0.67,
+      "duration_formatted": "40m",
+      "workout_summary": null,
+      "has_terrain": false,
+      "start_time": "09:00",
+      "description_preview": "B\u1eafp Ch\u00e2n, \u1ed0ng Ch\u00e2n & \u0110\u1ed9 B\u1eadt Cho Runner\nB\u1eafp ch\u00e2n, g\u00e2n Achilles, h\u00f4ng v\u00e0 s\u1ee9c m\u1ea1nh m\u1ed9t ch\u00e2n, k\u1ebft h\u1ee3p plyometric nh\u1eb9 \u0111\u1ec3 s\u1ea3i ch\u00e2n b\u1eadt n\u1ea3y h\u01a1n\n1. Nh\u1ea3y L\u00f2 C\u00f2 Pogo: 3 hi\u1ec7p \u00d7 15 l\u1ea7n (Sau 5 ph\u00fat ch\u1ea1y nh\u1eb9 ho\u1eb7c nh\u1ea3y d\u00e2y kh\u1edfi \u0111\u1ed9ng, th\u1ef1c hi\u1ec7n c\u00e1c b\u01b0\u1edbc n\u1ea3y nh\u1ecf, nhanh, \u00eam tr\u00ean m\u0169i b\u00e0n ch\u00e2n; d\u1eebng l\u1ea1i n\u1ebfu \u0111au \u1ed1ng \u0111\u1ed3ng, g\u00e2n Achilles ho\u1eb7c b\u00e0n ch\u00e2n, v\u00e0 b\u1ecf qua b\u00e0i nh\u1ea3y n\u1ebfu b\u1ea1n \u0111ang g\u1eb7p v\u1ea5n \u0111\u1ec1 v\u1ec1 \u1ed1ng \u0111\u1ed3ng ho\u1eb7c g\u00e2n Achilles) [Ngh\u1ec9: 60 sec]"
+    },
+    {
       "id": 146157134,
       "date": "2027-01-24",
       "name": "TET RUN",
@@ -2972,7 +2986,7 @@
     "success": 2,
     "patternA": 2,
     "patternB": 0,
-    "bail_no_workout_doc": 2,
+    "bail_no_workout_doc": 3,
     "bail_no_match": 2
   },
   "weekly_summary": {
