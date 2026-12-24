@@ -72,7 +72,7 @@
   },
   "metadata": {
     "athlete_id": "REDACTED",
-    "last_updated": "2026-12-24T09:22:23.524057",
+    "last_updated": "2026-12-24T16:41:55.758280",
     "data_range_days": 7,
     "extended_range_days": 28,
     "version": "3.109"
@@ -500,7 +500,7 @@
     "p_max": null,
     "power_model_source": "wellness.sportInfo",
     "vo2max": 55.0,
-    "calculation_timestamp": "2026-12-24T09:22:23.522961",
+    "calculation_timestamp": "2026-12-24T16:41:55.757381",
     "data_quality": {
       "hrv_data_points": 7,
       "rhr_data_points": 7,
@@ -2781,7 +2781,7 @@
     },
     {
       "id": 170686801,
-      "date": "2026-12-26",
+      "date": "2026-12-25",
       "name": "IntervalCoach - Ng\u01b0\u1ee1ng gi\u1ea3m d\u1ea7n",
       "type": "WORKOUT",
       "sport_type": "Run",
@@ -2791,7 +2791,7 @@
       "workout_summary": null,
       "has_terrain": false,
       "start_time": "09:00",
-      "description": "Warmup\n- 9m Z2 HR\n\nMain Set\n- Endurance 7m Z2 HR\n- Threshold 1 9m Z4 HR\n- Jog Recovery 3m Z2 HR\n- Threshold 2 7m Z4 HR\n- Jog Recovery 3m Z2 HR\n- Threshold 3 5m Z4 HR\n- Jog Recovery 3m Z2 HR\n- Threshold 4 4m Z4 HR\n- Jog Recovery 3m Z2 HR\n- Threshold 5 4m Z4 HR\n- Endurance 8m Z2 HR\n\nCooldown\n- 7m Z2 HR\n\n[Weekly Plan - Peak \u00b7 type:threshold \u00b7 v:1]"
+      "description": "Warmup\n- 9m Z2 HR\n\nMain Set\n- Endurance 7m Z2 HR\n- Threshold 1 9m Z4 HR\n- Jog Recovery 3m Z2 HR\n- Threshold 2 7m Z4 HR\n- Jog Recovery 3m Z2 HR\n- Threshold 3 5m Z4 HR\n- Jog Recovery 3m Z2 HR\n- Threshold 4 4m Z4 HR\n- Jog Recovery 3m Z2 HR\n- Threshold 5 4m Z4 HR\n- Endurance 8m Z2 HR\n\nCooldown\n- 7m Z2 HR\n\n[Athlete moved - was plan: Peak \u00b7 type:threshold \u00b7 v:1]"
     },
     {
       "id": 171085136,
